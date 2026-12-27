@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tire etkileşimli plan haritası: yürürlükteki plan ve revizyon | Samet Badur</title>
+<meta name="description" content="Tire 1/5.000 Nazım İmar Planı ile öğrenci revizyonunu aynı haritada kaydırarak karşılaştırın: arazi kullanımı, konut yoğunluğu, işlev değişimi ve müdahale kararları.">
+<meta name="author" content="Samet Badur">
+<link rel="canonical" href="https://sametbadur.vercel.app/tire-plani/">
+<link rel="icon" href="https://sametbadur.vercel.app/assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Tire etkileşimli plan haritası"><meta property="og:description" content="Yürürlükteki plan ile revizyonu aynı haritada kaydırarak karşılaştırın."><meta property="og:image" content="https://sametbadur.vercel.app/img/fj4-plan.jpg"><meta property="og:url" content="https://sametbadur.vercel.app/tire-plani/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap">
+<style>
+:root{color-scheme:light dark;--z:light-dark(#f4f7f8,#0c161c);--k:light-dark(#fff,#13212a);--y:light-dark(#0c161c,#eaf1f4);--s:light-dark(#4c606b,#9db2bd);--c:light-dark(#d4dee3,#28404d);--h:light-dark(#e6ecee,#0f1c23);--v:light-dark(#1f64c8,#78b0ff);--b:"Bricolage Grotesque","Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--z);color:var(--y);font:16px/1.5 "Hanken Grotesk","Segoe UI",sans-serif}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}:is(a,button,input,select):focus-visible{outline:3px solid var(--v);outline-offset:2px}
+.w{max-width:1360px;margin:auto;padding:0 20px}
+.ust{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 0;font-size:15px}.ust b{font:700 18px var(--b)}.ust a{text-decoration:none}.ust a:hover{text-decoration:underline}.ust nav{display:flex;gap:16px;align-items:center}
+.ust button{border:1px solid var(--c);background:var(--k);border-radius:7px;padding:5px 12px;font-weight:600}
+h1{font:800 clamp(28px,4vw,46px)/1.08 var(--b);letter-spacing:-.02em;margin:18px 0 10px;text-wrap:balance}h2{font:700 24px/1.2 var(--b);margin:0 0 6px}
+.gir{max-width:74ch;margin:0 0 20px;color:var(--s);font-size:17.5px}
+.sek{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.sek button{border:1px solid var(--c);background:var(--k);border-radius:8px;padding:9px 15px;font-weight:600;min-height:44px}.sek button[aria-pressed=true]{background:var(--y);color:var(--z);border-color:var(--y)}
+.al{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+#har{position:relative;height:min(76vh,780px);min-height:460px;background:var(--h);border:1px solid var(--c);border-radius:10px;overflow:hidden;touch-action:none}
+#har svg{display:block;width:100%;height:100%;cursor:grab}#har svg.tut{cursor:grabbing}
+.p{stroke:var(--h);stroke-width:5;vector-effect:none}.p:hover{stroke:var(--y);stroke-width:12}.sec{stroke:var(--y)!important;stroke-width:20!important}.sol{opacity:.13}
+.yol{fill:none;stroke:var(--h);stroke-linecap:round;pointer-events:none}.sit{fill:none;stroke:#d11f3a;stroke-width:16;stroke-dasharray:60 34;pointer-events:none}
+.et{position:absolute;top:12px;background:var(--k);border:1px solid var(--c);border-radius:7px;padding:5px 11px;font-weight:700;font-size:14.5px;pointer-events:none}#e1{left:12px}#e2{right:12px}
+#ay{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;background:none;border:0;padding:0;touch-action:none}#ay::before{content:"";position:absolute;left:20px;top:0;bottom:0;width:4px;background:var(--y)}#ay::after{content:"↔";position:absolute;left:0;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--y);color:var(--z);display:grid;place-items:center;font-size:20px}
+.zm{position:absolute;right:12px;bottom:12px;display:grid;gap:6px}.zm button{width:44px;height:44px;border-radius:8px;border:1px solid var(--c);background:var(--k);font-size:21px;line-height:1}
+.olc{position:absolute;left:14px;bottom:14px;font-size:13px;font-weight:600;border-bottom:3px solid var(--y);text-align:center;pointer-events:none}
+aside{display:grid;gap:14px}.ku{background:var(--k);border:1px solid var(--c);border-radius:10px;padding:16px}
+#bil h2{font-size:21px}#bil p{margin:4px 0}#bil .i{color:var(--s);font-size:15px}#bil dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 0}#bil dt{color:var(--s)}#bil dd{margin:0;font-weight:600}
+.r{display:inline-block;width:15px;height:15px;border-radius:4px;vertical-align:-2px;margin-right:8px;flex:none}
+#lej{padding:8px}#lej p{margin:4px 8px 8px;font-size:14.5px;color:var(--s)}#lej button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:6px 8px;font-size:15px;line-height:1.25}#lej button:hover{background:var(--z)}#lej button[aria-pressed=true]{background:var(--y);color:var(--z)}#lej small{font-size:13.5px;font-variant-numeric:tabular-nums;opacity:.8;text-align:right}
+.say{padding:52px 0}.tk{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15.5px}th,td{padding:8px 12px 8px 0;border-bottom:1px solid var(--c);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{font-size:14px;color:var(--s);font-weight:600}
+.iki{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:34px 48px;margin-top:40px}.iki>*{min-width:0}.e{color:light-dark(#b3261e,#ff9a8f);font-weight:700}.t{color:light-dark(#1d7a3e,#7fd99b);font-weight:700}
+.not{color:var(--s);font-size:15px;max-width:80ch}.not li{margin:5px 0}.not{margin:12px 0 0}footer{border-top:1px solid var(--c);padding:22px 0 40px;font-size:15px;color:var(--s)}
+@media(max-width:940px){.al{grid-template-columns:minmax(0,1fr)}#har{height:62vh;min-height:400px}.ust nav a.g{display:none}}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="ust"><a href="https://sametbadur.vercel.app/"><b>Samet Badur</b></a><nav><a id="prj" href="https://sametbadur.vercel.app/projeler/tire-revizyon-plani/" data-t="prj"></a><a class="g" href="https://github.com/sametbadur7272-commits/tire-revizyon-plani" target="_blank" rel="noopener">GitHub</a><button id="dil" type="button"></button></nav></div>
+<h1 data-t="h1"></h1><p class="gir" data-t="gir"></p>
+<div class="sek" id="sek" role="group"></div>
+<div class="al"><div><div id="har"><svg id="s" role="img"><defs><clipPath id="cm"><rect id="cr1" y="-99999" height="299999"/></clipPath><clipPath id="cv"><rect id="cr2" y="-99999" height="299999"/></clipPath></defs><g id="gm"></g><g id="gr"></g></svg><div class="et" id="e1"></div><div class="et" id="e2"></div><button id="ay" type="button" role="slider" aria-valuemin="0" aria-valuemax="100"></button><div class="olc" id="olc"></div><div class="zm"><button type="button" id="ya">+</button><button type="button" id="uz">−</button><button type="button" id="ev">⤢</button></div></div></div>
+<aside><div class="ku" id="bil" aria-live="polite"></div><div class="ku" id="lej"></div></aside></div>
+<div class="say"><h2 data-t="bh"></h2><p class="not" data-t="bn" style="margin:0 0 12px"></p><div class="tk"><table id="bt"></table></div>
+<div class="iki"><div><h2 data-t="eh"></h2><p class="not" data-t="en" style="margin:0 0 12px"></p><div class="tk"><table id="ek"></table></div></div><div><h2 data-t="rh"></h2><p class="not" data-t="rn" style="margin:0 0 12px"></p><div class="tk"><table id="er"></table></div></div></div>
+<h2 data-t="sh" style="margin-top:44px"></h2><ul class="not" id="sn"></ul></div>
+</div>
+<footer><div class="w" data-t="ft"></div></footer>
+<script>
+const T={tr:{prj:'Proje sayfası',h1:'Tire: yürürlükteki plan ile revizyonu karşılaştır',gir:'Ortadaki çizgiyi sürükle: solda yürürlükteki 1/5.000 Nazım İmar Planı, sağda benim revizyonum. Bir adaya dokununca işlevi, büyüklüğü ve kararı görünür.',
+s:['Arazi kullanımı','Konut yoğunluğu','İşlev değişimi','Müdahale kararları'],m:'Yürürlükteki plan',r:'Revizyon',bos:'Haritadan bir ada seç',bos2:'Yakınlaşmak için fare tekerleğini ya da + düğmesini, gezinmek için sürüklemeyi kullan. Aşağıdaki listeden bir sınıfa basınca yalnızca o sınıf kalır.',
+pl:'Plan',al:'Alan',bo:'Bölge',de:'Değişim',ka:'Karar',ha:'ha',gr:'Grup',yg:'Yoğunluk',lj:'Alan (ha): yürürlükteki → revizyon',lj2:'Parça sayısı ve alan',lj3:'Bölge sayısı ve alan',
+bh:'Arazi kullanım dengesi',bn:'Hektar. Toplam plan alanı 1.437,5 ha.',k:'Kullanım',f:'Fark',kt:'Konut (mevcut ve gelişme)',yolp:'Yol platformu ve boşluk',eh:'Donatı yeterliliği (MPYY Ek-2)',en:'Kişi başına m². Yürürlükteki plan 70.359, revizyon 75.247 kişiye göre. Standart 6 kalemin 4’ü yürürlükteki planda, 6’sı revizyonda karşılanıyor.',st:'Standart',
+rh:'Donatılara erişim',rn:'Donatıya yol ağı üzerinden erişen nüfusun payı (%).',sh:'Sınırlılıklar',
+sn:['Bu bir öğrenci çalışmasıdır (PLN3113, Dokuz Eylül Üniversitesi). Resmî plan değildir, imar durumu için kullanılamaz.','İki planın çizim sınırları birebir aynı değil: 168,59 ha farkın 147,6 ha’ı yol platformundan geliyor, 19,10 ha’lık bir parça açıklanamadı.','Park ortalama kuş uçuşu mesafesi revizyonda daha uzun (148 m; yürürlükteki planda 113 m).','Müdahale kararlarındaki yüzdeler sentez aşamasındaki örtüşen katmanlardır, toplanamaz.','Emsal ve kat değerleri plan hükmüdür, ölçülmüş değer değildir.'],
+ft:'Hazırlayan: Samet Badur, şehir ve bölge planlama öğrencisi. Koordinat sistemi EPSG:5253. Görüntü ve veriler final jüri posterleriyle aynı katmanlardan üretildi.',c:'Karşılaştırma çizgisi',d:'EN',ya:'Yakınlaş',uz:'Uzaklaş',ev:'Tümünü göster'},
+en:{prj:'Project page',h1:'Tire: compare the plan in force with the revision',gir:'Drag the line in the middle: the 1:5,000 master plan in force is on the left, my revision is on the right. Select a block to see its use, size and decision.',
+s:['Land use','Housing density','Change of use','Intervention decisions'],m:'Plan in force',r:'Revision',bos:'Select a block on the map',bos2:'Zoom with the mouse wheel or the + button and drag to move. Press a class in the list below to show that class alone.',
+pl:'Plan',al:'Area',bo:'Zone',de:'Change',ka:'Decision',ha:'ha',gr:'Group',yg:'Density',lj:'Area (ha): in force → revision',lj2:'Number of blocks and area',lj3:'Number of zones and area',
+bh:'Land-use balance',bn:'Hectares. The total plan area is 1,437.5 ha.',k:'Use',f:'Change',kt:'Housing (existing and new)',yolp:'Roads and gaps',eh:'Facility adequacy (planning regulation, Annex 2)',en:'m² per person, for 70,359 people in the plan in force and 75,247 in the revision. The plan in force meets 4 of 6 standards, the revision meets 6.',st:'Standard',
+rh:'Access to facilities',rn:'Share of the population reaching the facility along the road network (%).',sh:'Limits',
+sn:['This is student work (PLN3113, Dokuz Eylül University). It is not an official plan and cannot be used for zoning status.','The two plans are not drawn to exactly the same boundary: 147.6 ha of the 168.59 ha difference is road platform and one 19.10 ha piece is unexplained.','Average straight-line distance to a park is longer in the revision (148 m, against 113 m in the plan in force).','Percentages in the intervention decisions are overlapping layers from the synthesis stage and cannot be added up.','Floor-area and storey values are plan provisions, not measurements.'],
+ft:'By Samet Badur, city and regional planning student. Coordinate system EPSG:5253. The map and data come from the same layers as the final-jury posters. Zone decisions are in Turkish.',c:'Comparison line',d:'TR',ya:'Zoom in',uz:'Zoom out',ev:'Show all'}};
+const DEG={'İşlev korundu':['#7d9c86','Use kept'],'Karma':['#e0559c','Mixed','Karma dönüşüm'],'Sanayi → yeşil/koruma':['#12a5c4','Industry → green, protection'],'Donatı/yeşil/teknik düzenleme':['#d9a90f','Facilities and green rearranged'],'Konut → park/koruma':['#6fae2e','Housing → park, protection'],'Konut → donatı':['#2f6fe4','Housing → facilities'],'Donatı, yeşil, ticaret → konut':['#dd5a12','Facilities, green, commerce → housing'],'Konut → ticaret-konut':['#8b3fe0','Housing → commerce + housing'],'Karşılığı yok':['#66717c','Newly planned area','Yeni planlanan alan']};
+const YOG={y0:['#fbe7b0','Seyrek (50 kişi/ha altı)','Sparse (under 50 people/ha)'],y1:['#f2c04d','Düşük (51–150)','Low (51–150)'],yg:['#b7c94b','Gelişme konut (50–200)','New housing (50–200)'],y2:['#d9762b','Orta (151–300)','Medium (151–300)'],yt:['#a8423f','Ticaret + konut','Commerce + housing']};
+const KAR={S:['#f0a552','Sağlıklaştırılacak','To be improved'],Y:['#d9573f','Yeniden düzenlenecek','To be rearranged'],K:['#62a866','Korunacak','To be protected']};
+const EK=[['egitim',6.5,2.56,7.53],['Açık ve yeşil alan|Open and green space',10,23.56,16.02],['saglik',1.5,.56,2.02],['Sosyal ve kültürel|Social and cultural',.75,1.51,2.34],['ibadet',.5,.67,1.18],['Teknik altyapı|Utilities',1,1.42,1.98]];
+const ER=[['egitim',90.9,92.5],['saglik',47.4,66.4],['park',97.5,99.4],['ibadet',59.6,62.6],['Sosyal ve kültürel|Social and cultural',75.5,92.9]];
+const $=i=>document.getElementById(i),q=new URLSearchParams(location.search);let L=q.get('dil')==='en'?'en':'tr',M=0,D,bol=.5,suz=null,V,sec=null;
+const n=(x,k=1)=>x.toLocaleString(L==='tr'?'tr-TR':'en-US',{minimumFractionDigits:k,maximumFractionDigits:k}),li=()=>L==='tr'?0:1,ad=k=>D.sinif[k]?D.sinif[k][li()]:k.split('|')[li()];
+const dg=k=>L==='tr'?(DEG[k][2]||k):DEG[k][1],bas=s=>{s=s.toLocaleLowerCase('tr');return s[0].toLocaleUpperCase('tr')+s.slice(1).replace('(mia)','(MİA)')};
+function ciz(){let a='',b='';const yo=(k)=>`<path class="yol" stroke-width="54" d="${D.yol[k][1]}"/><path class="yol" stroke-width="30" d="${D.yol[k][2]}"/>`,P=(d,f,c,t)=>`<path class="p" fill="${f}" data-c="${c}" data-i="${t}" d="${d}"/>`;
+if(M===0){a=D.meri.map((x,i)=>P(x[3],D.sinif[x[0]][2],x[0],'m'+i)).join('');b=D.rev.map((x,i)=>P(x[6],D.sinif[x[0]][2],x[0],'r'+i)).join('')}
+if(M===1){const g='var(--c)';a=D.meri.map(x=>`<path fill="${g}" opacity=".6" d="${x[3]}"/>`).join('')+D.yog.m.map((x,i)=>P(x[2],YOG[x[0]][0],x[0],'a'+i)).join('');b=D.rev.map(x=>`<path fill="${g}" opacity=".6" d="${x[6]}"/>`).join('')+D.yog.r.map((x,i)=>P(x[2],YOG[x[0]][0],x[0],'b'+i)).join('')}
+if(M===2)b=D.rev.map((x,i)=>P(x[6],DEG[x[4]][0],x[4],'r'+i)).join('');
+if(M===3)b=D.alt.map((x,i)=>P(x[5],KAR[x[2]][0],x[2],'k'+i)).join('');
+if(a)a+=yo('m');if(M<3)b+=yo('r');b+=`<path class="sit" d="${D.sit}"/>`;$('gm').innerHTML=a;$('gr').innerHTML=b;const ik=M<2;$('gm').setAttribute('clip-path','url(#cm)');ik?$('gr').setAttribute('clip-path','url(#cv)'):$('gr').removeAttribute('clip-path');
+$('ay').hidden=!ik;$('e1').textContent=T[L][ik?'m':'r'];$('e2').textContent=T[L].r;$('e2').hidden=!ik;sec=null;suzgec();bilgi();lejant();gor()}
+function suzgec(){document.querySelectorAll('.p').forEach(p=>p.classList.toggle('sol',suz!==null&&p.dataset.c!==suz))}
+function gor(){const k=$('har').getBoundingClientRect(),o=k.width/k.height;$('s').setAttribute('viewBox',`${V.x-V.g/2} ${V.y-V.g/o/2} ${V.g} ${V.g/o}`);const x=V.x-V.g/2+V.g*bol;$('cr1').setAttribute('x',-99999);$('cr1').setAttribute('width',99999+x);$('cr2').setAttribute('x',x);$('cr2').setAttribute('width',199999);$('ay').style.left=bol*100+'%';$('ay').setAttribute('aria-valuenow',Math.round(bol*100));
+const mp=V.g/2/k.width;let u=[50,100,200,500,1000,2000].filter(m=>m/mp<k.width*.28).pop()||50;$('olc').style.width=u/mp+'px';$('olc').textContent=u<1000?u+' m':u/1000+' km'}
+function tum(){const k=$('har').getBoundingClientRect(),o=k.width/k.height;V={x:D.w/2,y:D.h/2,g:Math.max(D.w,D.h*o)*1.03};gor()}
+function yak(f,cx=.5,cy=.5){const k=$('har').getBoundingClientRect(),o=k.width/k.height,g=Math.min(Math.max(V.g*f,900),D.w*2.6);V.x+=(cx-.5)*(V.g-g);V.y+=(cy-.5)*(V.g-g)/o;V.g=g;gor()}
+function bilgi(){const t=T[L],e=$('bil');if(!sec){e.innerHTML=`<h2>${t.bos}</h2><p class="i">${t.bos2}</p>`;return}
+const z=sec[0],i=+sec.slice(1);let r,b,s='',d=[];if(z==='m'){const x=D.meri[i];r=D.sinif[x[0]][2];b=ad(x[0]);if(L==='tr')s=x[1];d=[[t.pl,t.m],[t.al,n(x[2],2)+' '+t.ha]]}
+if(z==='r'){const x=D.rev[i];r=M===2?DEG[x[4]][0]:D.sinif[x[0]][2];b=ad(x[0]);if(L==='tr')s=bas(x[1]);d=[[t.pl,t.r],[t.al,n(x[3],2)+' '+t.ha],[t.bo,x[2]],[t.de,dg(x[4])]];if(x[5]&&L==='tr')d.push([t.ka,x[5]])}
+if(z==='a'||z==='b'){const x=D.yog[z==='a'?'m':'r'][i];r=YOG[x[0]][0];b=YOG[x[0]][li()+1];d=[[t.pl,z==='a'?t.m:t.r],[t.al,n(x[1],2)+' '+t.ha]]}
+if(z==='k'){const x=D.alt[i];r=KAR[x[2]][0];b=x[0];s=x[4]+'.';d=[[t.gr,KAR[x[2]][li()+1]],[t.al,n(x[3])+' '+t.ha]]}
+if(s.toLocaleLowerCase('tr')===b.toLocaleLowerCase('tr'))s='';e.innerHTML=`<h2><span class="r" style="background:${r}"></span>${b}</h2>${s?`<p class="i">${s}</p>`:''}<dl>${d.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`}
+function topla(a,k,v){const o={};a.forEach(x=>{(o[x[k]]??=[0,0])[0]++;o[x[k]][1]+=x[v]});return o}
+function lejant(){const t=T[L];let h='',s=(k,r,a,v)=>`<button type="button" data-k="${k}" aria-pressed="${suz===k}"><span class="r" style="background:${r}"></span><span>${a}</span><small>${v}</small></button>`;
+if(M===0){const a=topla(D.meri,0,2),b=topla(D.rev,0,3);h=`<p>${t.lj}</p>`+Object.keys(D.sinif).map(k=>s(k,D.sinif[k][2],ad(k),`${n(a[k]?.[1]||0)} → ${n(b[k]?.[1]||0)}`)).join('')}
+if(M===1){const a=topla(D.yog.m,0,1),b=topla(D.yog.r,0,1);h=`<p>${t.lj}</p>`+Object.keys(YOG).map(k=>s(k,YOG[k][0],YOG[k][li()+1],`${n(a[k]?.[1]||0)} → ${n(b[k]?.[1]||0)}`)).join('')}
+if(M===2){const a=topla(D.rev,4,3);h=`<p>${t.lj2}</p>`+Object.keys(DEG).map(k=>s(k,DEG[k][0],dg(k),`${a[k][0]} · ${n(a[k][1])} ha`)).join('')}
+if(M===3){const a=topla(D.alt,2,3);h=`<p>${t.lj3}</p>`+Object.keys(KAR).map(k=>s(k,KAR[k][0],KAR[k][li()+1],`${a[k][0]} · ${n(a[k][1])} ha`)).join('')}
+$('lej').innerHTML=h}
+function metin(){const t=T[L];document.documentElement.lang=L;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('dil').textContent=t.d;$('dil').lang=t.d.toLowerCase();$('prj').href=L==='tr'?'https://sametbadur.vercel.app/projeler/tire-revizyon-plani/':'https://sametbadur.vercel.app/en/projects/tire-master-plan/';$('ay').setAttribute('aria-label',t.c);for(const i of['ya','uz','ev'])$(i).setAttribute('aria-label',t[i]);$('s').setAttribute('aria-label',t.h1);
+$('sek').innerHTML=t.s.map((x,i)=>`<button type="button" data-m="${i}" aria-pressed="${i===M}">${x}</button>`).join('');$('sn').innerHTML=t.sn.map(x=>`<li>${x}</li>`).join('');
+const a=topla(D.meri,0,2),b=topla(D.rev,0,3),is=x=>(x>0?'+':x<0?'−':'')+n(Math.abs(x)),R=(k,x,y)=>`<tr><td>${k}</td><td>${n(x)}</td><td>${n(y)}</td><td>${is(+(y-x).toFixed(1))}</td></tr>`,H=(...x)=>'<tr>'+x.map(y=>`<th scope="col">${y}</th>`).join('')+'</tr>';
+$('bt').innerHTML=H(t.k,t.m,t.r,t.f)+Object.keys(D.sinif).filter(k=>k!=='gelisme').map(k=>k==='konut'?R(`<span class="r" style="background:${D.sinif.konut[2]}"></span>${t.kt}`,a.konut[1]+a.gelisme[1],b.konut[1]+b.gelisme[1]):R(`<span class="r" style="background:${D.sinif[k][2]}"></span>${ad(k)}`,a[k][1],b[k][1])).join('')+R(`<span class="r" style="background:var(--c)"></span>${t.yolp}`,286.9,168.1);
+$('ek').innerHTML=H(t.k,t.st,t.m,t.r)+EK.map(x=>`<tr><td>${ad(x[0])}</td><td>${n(x[1],2)}</td><td class="${x[2]<x[1]?'e':'t'}">${n(x[2],2)}</td><td class="${x[3]<x[1]?'e':'t'}">${n(x[3],2)}</td></tr>`).join('');
+$('er').innerHTML=H(t.k,t.m,t.r,t.f)+ER.map(x=>R(ad(x[0]),x[1],x[2])).join('')}
+fetch('veri/plan.json').then(r=>r.json()).then(d=>{D=d;V={x:d.w/2,y:d.h/2,g:d.w};metin();ciz();tum();
+$('sek').onclick=e=>{const b=e.target.closest('button');if(!b)return;M=+b.dataset.m;suz=null;[...$('sek').children].forEach(x=>x.setAttribute('aria-pressed',x===b));ciz()};
+$('lej').onclick=e=>{const b=e.target.closest('button');if(!b)return;suz=suz===b.dataset.k?null:b.dataset.k;suzgec();[...$('lej').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',suz===x.dataset.k))};
+$('dil').onclick=()=>{L=L==='tr'?'en':'tr';try{history.replaceState(0,'',L==='en'?'?dil=en':location.pathname)}catch(e){}metin();ciz()};
+$('ya').onclick=()=>yak(.65);$('uz').onclick=()=>yak(1/.65);$('ev').onclick=tum;
+const h=$('har'),s=$('s'),P=new Map();let mv=0,son=0;h.addEventListener('wheel',e=>{e.preventDefault();const k=h.getBoundingClientRect();yak(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0045),(e.clientX-k.left)/k.width,(e.clientY-k.top)/k.height)},{passive:false});
+s.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1)mv=0;son=0});
+addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId),k=h.getBoundingClientRect(),c=[e.clientX,e.clientY];P.set(e.pointerId,c);if(P.size===1){mv+=Math.abs(c[0]-o[0])+Math.abs(c[1]-o[1]);if(mv>5){s.classList.add('tut');V.x-=(c[0]-o[0])*V.g/k.width;V.y-=(c[1]-o[1])*V.g/k.width;gor()}}else{const[a,b]=[...P.values()],m=Math.hypot(a[0]-b[0],a[1]-b[1]);mv=99;if(son)yak(son/m,((a[0]+b[0])/2-k.left)/k.width,((a[1]+b[1])/2-k.top)/k.height);son=m}});
+const bt=e=>{P.delete(e.pointerId);son=0;if(!P.size)s.classList.remove('tut')};addEventListener('pointerup',bt);addEventListener('pointercancel',bt);
+s.addEventListener('click',e=>{if(mv>5)return;const p=e.target.closest('.p');document.querySelector('.sec')?.classList.remove('sec');sec=p?p.dataset.i:null;if(p){p.classList.add('sec');const y=p.parentNode.querySelector('.yol,.sit');p.parentNode.insertBefore(p,y)}bilgi()});
+const A=$('ay');A.addEventListener('pointerdown',e=>{A.setPointerCapture(e.pointerId);A.dataset.s=1});A.addEventListener('pointermove',e=>{if(!A.dataset.s)return;const k=h.getBoundingClientRect();bol=Math.min(.98,Math.max(.02,(e.clientX-k.left)/k.width));gor()});for(const x of['pointerup','pointercancel'])A.addEventListener(x,()=>delete A.dataset.s);
+A.addEventListener('keydown',e=>{const y={ArrowLeft:-.04,ArrowRight:.04}[e.key];if(y){e.preventDefault();bol=Math.min(.98,Math.max(.02,bol+y));gor()}});new ResizeObserver(gor).observe(h)}).catch(e=>{$('bil').textContent='Harita verisi yüklenemedi. / The map data could not be loaded.';console.error(e)});
+</script>
+</body>
+</html>
