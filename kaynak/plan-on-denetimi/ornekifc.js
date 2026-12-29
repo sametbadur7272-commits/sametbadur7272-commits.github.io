@@ -1,0 +1,9 @@
+// Kurgu bina modeli: 5 katlı küçük konut. İki bilinçli hata: yatak odası 8,40 m², iki kapı 80 cm.
+const ORNEKIFC=(()=>{const L=[];let n=0;const e=(t)=>{L.push(`#${++n}=${t};`);return'#'+n};const p2=(x,y)=>e(`IFCCARTESIANPOINT((${x}.,${y}.))`.replace(/(\d+\.\d+)\./g,'$1'));
+const o=e('IFCCARTESIANPOINT((0.,0.,0.))'),ek=e(`IFCAXIS2PLACEMENT3D(${o},$,$)`),u1=e('IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.)'),u2=e('IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.)');e(`IFCUNITASSIGNMENT((${u1},${u2}))`);
+const kutu=(x,y,w,h,z,H,kat)=>{const c=p2(x+w/2,y+h/2),a=e(`IFCAXIS2PLACEMENT2D(${c},$)`),p=e(`IFCRECTANGLEPROFILEDEF(.AREA.,$,${a},${w},${h})`),k=e(`IFCCARTESIANPOINT((0.,0.,${z}))`),q=e(`IFCAXIS2PLACEMENT3D(${k},$,$)`),d=e('IFCDIRECTION((0.,0.,1.))'),b=e(`IFCEXTRUDEDAREASOLID(${p},${q},${d},${H})`),s=e(`IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(${b}))`);return e(`IFCPRODUCTDEFINITIONSHAPE($,$,(${s}))`)};
+for(let i=0;i<5;i++){const pl=e(`IFCLOCALPLACEMENT($,${ek})`),K=e(`IFCBUILDINGSTOREY('k${i}',$,'${i?i+'. kat':'Zemin kat'}',$,$,${pl},$,$,.ELEMENT.,${(i*3).toFixed(1)})`),s=kutu(0,0,17,15,i*3-.2,.2),S=[e(`IFCSLAB('d${i}',$,'Doseme',$,$,${pl},${s},$,.FLOOR.)`)],M=[];
+for(const[ad,x,y,w,h]of[['Oturma odası',0,0,5,4.2],['Yatak odası',5.2,0,i===2?2.8:3.2,3],['Mutfak',0,4.5,3,3.4],['Banyo',3.2,4.5,2,2.2]])M.push(e(`IFCSPACE('m${i}${ad[0]}',$,'${i}0${M.length+1}',$,$,${pl},${kutu(x,y,w,h,i*3,2.7)},'${ad}',.ELEMENT.,.INTERNAL.,$)`));
+S.push(e(`IFCDOOR('g${i}',$,'Daire kapısı',$,$,${pl},$,$,2.1,1.)`),e(`IFCDOOR('o${i}',$,'Oda kapısı',$,$,${pl},$,$,2.1,${i===1||i===3?.8:.9})`));e(`IFCRELAGGREGATES('a${i}',$,$,$,${K},(${M}))`);e(`IFCRELCONTAINEDINSPATIALSTRUCTURE('c${i}',$,$,$,(${S}),${K})`)}
+e(`IFCTRANSPORTELEMENT('as',$,'Asansör',$,$,$,$,$,.ELEVATOR.)`);return`ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\n${L.join('\n')}\nENDSEC;\nEND-ISO-10303-21;`})();
+if(typeof module!=='undefined')module.exports=ORNEKIFC;

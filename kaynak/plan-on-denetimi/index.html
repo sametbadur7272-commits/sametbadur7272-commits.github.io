@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan ön denetimi</title>
+<meta name="claude:search" content="İmar planı değişikliği açıklama raporunu teslimden ya da incelemeden önce denetleyen araç. PDF tarayıcıda okunur, tablo ve alan hesapları yeniden yapılır, 16 madde sayfasıyla aranır. Planlama bürosu, belediye ve itiraz için ayrı çıktı metni verir. Plan çizimini raporla ve mevcut planla karşılaştırır. Mimar ve peyzaj mimarı için parsel, otopark, IFC bina modeli, 2.000 m² enerji sınırı ve kütlelerin güneş karşılaştırması vardır. Üstte 16 parselli, duruma göre renklenen bir pafta vardır. Kurgu bir örnek raporla açılır.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171b);--ink:light-dark(#15171b,#f2f0ea);--soft:light-dark(#565b64,#a9adb5);--line:light-dark(#cfd2d6,#3a3e46);--alan:light-dark(#f3f1ea,#1f2228);--yok:light-dark(#c8102e,#ff6b78);--cel:light-dark(#8a4b00,#ffb454);--oku:light-dark(#1f4fa3,#8db4ff);--var:light-dark(#1e6b3a,#79d397)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}.in{max-width:1120px;margin:auto}
+h1,h2,h3,p{margin:0;text-wrap:pretty}h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:700}h2{font-size:28px;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}button,.btn{min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:4px;background:none;font-weight:600;cursor:pointer;display:inline-flex;align-items:center}
+.ana{background:var(--ink);color:var(--bg)}button:disabled{opacity:.5;cursor:default}
+:is(button,input,select,textarea,a):focus-visible,.btn:has(:focus-visible){outline:3px solid var(--oku);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#ust{background:var(--alan)}#ust .lead{margin-top:10px;max-width:62ch;font-size:18px}
+fieldset{border:0;margin:20px 0 0;padding:0}.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}.seg label{position:relative;min-height:44px;padding:0 18px;display:flex;align-items:center;font-weight:600;cursor:pointer;flex:1 0 auto;justify-content:center}.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.seg label:has(:checked){background:var(--ink);color:var(--bg)}.seg label:has(:focus-visible){outline:3px solid var(--oku);outline-offset:-4px}.tur{display:flex;flex-wrap:wrap;gap:4px 22px}.tur legend{font-weight:600;padding:0}.tur label{display:flex;gap:8px;align-items:center;min-height:44px}.tur input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+.kur{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+#durum{margin-top:12px;min-height:24px;font-weight:500}
+#rapor{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:end;margin-top:24px}
+#rapor label{display:block;font-weight:600;font-size:15px}#rapor input{width:100%;min-height:44px;margin-top:4px;padding:0 12px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px}
+#kalan{font-weight:600;margin-top:8px}
+#pafta{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:20px;border:3px dashed var(--yok);padding:5px;gap:5px;background:var(--bg)}
+#pafta a{min-height:62px;padding:6px 8px;text-decoration:none;border:1.5px solid currentColor;font-weight:700;font-size:20px;line-height:1;display:flex;flex-direction:column;justify-content:space-between}
+#pafta small{font-size:13px;font-weight:500;overflow-wrap:anywhere;line-height:1.1}
+[data-s=yok]{--c:var(--yok)}[data-s=cel]{--c:var(--cel)}[data-s=kis],[data-s=uzm]{--c:var(--cel)}[data-s=oku]{--c:var(--oku)}[data-s=var]{--c:var(--var)}[data-s=ger]{--c:var(--soft)}
+#pafta a{color:var(--c)}#pafta [data-s=yok]{background:var(--yok);color:var(--bg)}#pafta [data-s=cel]{background:repeating-linear-gradient(45deg,transparent 0 7px,color-mix(in srgb,var(--cel) 24%,transparent) 7px 9px)}
+@media(max-width:700px){#pafta{grid-template-columns:repeat(4,minmax(0,1fr))}#rapor{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band" id="ust"><div class="in">
+  <h1>Plan ön denetimi</h1>
+  <p class="lead" id="soru"></p>
+  <fieldset class="seg"><legend class="sr">Kim için?</legend><label><input type="radio" name="kim" id="k-buro" value="buro">Planlama bürosu</label><label><input type="radio" name="kim" id="k-belediye" value="belediye">Belediye</label><label><input type="radio" name="kim" id="k-itiraz" value="itiraz">İtiraz eden</label><label><input type="radio" name="kim" id="k-mimar" value="mimar">Mimar</label><label><input type="radio" name="kim" id="k-peyzaj" value="peyzaj">Peyzaj mimarı</label></fieldset>
+  <label style="display:flex;gap:9px;align-items:center;min-height:44px;margin-top:14px;font-weight:600"><input type="checkbox" id="rev" style="width:20px;height:20px;margin:0;accent-color:var(--ink)">Bu bir revizyon ya da ilave plan (plan değişikliği değil)</label>
+  <fieldset class="tur" id="turk" style="margin-top:6px"><legend>Değişiklik neyi etkiliyor?</legend><label><input type="checkbox" id="t-yog" value="yog">Nüfus ya da emsal</label><label><input type="checkbox" id="t-kat" value="kat">Kat ya da yükseklik</label><label><input type="checkbox" id="t-don" value="don">Park, okul gibi donatı</label><label><input type="checkbox" id="t-yol" value="yol">Yol</label><label><input type="checkbox" id="t-fon" value="fon">Kullanım (fonksiyon)</label></fieldset>
+  <div class="kur"><label class="btn ana" id="drop">Rapor PDF’si seç<input class="sr" type="file" id="dosya" accept="application/pdf,.pdf"></label>
+    <button type="button" id="derin" hidden>Claude ile yorumlat</button><button type="button" id="ornek">Örneği aç</button></div>
+  <p class="soft" style="margin-top:10px;font-size:15px">PDF bilgisayarında okunur, hiçbir yere gönderilmez.<span id="cnot" hidden> Yalnızca “Claude ile yorumlat”a basarsan raporun metni Claude’a gider.</span></p>
+  <p id="durum" role="status"></p>
+  <div id="rapor"><label>Rapor<input id="ad" maxlength="160"></label><div><label><span id="sonad"></span><input type="date" id="son"></label></div></div>
+  <p id="kalan"></p>
+  <nav id="pafta" aria-label="16 madde"></nav>
+</div></header>
+
+<style>
+#liste{list-style:none;margin:20px 0 0;padding:0}#liste>li{display:grid;grid-template-columns:44px minmax(0,1fr) 190px;gap:6px 18px;padding:22px 0;border-top:1.5px solid var(--line);scroll-margin-top:12px}
+#liste .no{font-size:30px;font-weight:700;line-height:1;color:var(--c)}#liste h3{font-size:19px;line-height:1.25}
+#liste .day{font-size:15px;color:var(--soft);margin-top:2px}
+#liste select{width:100%;min-height:44px;padding:0 10px;border:2px solid var(--c);border-radius:4px;background:var(--bg);color:var(--c);font-weight:600}
+[data-kim=buro] :is(.sag label,[data-f=ekli]){display:none}#liste textarea{width:100%;margin-top:10px;padding:9px 11px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);resize:vertical;field-sizing:content;min-height:48px}
+.coz{margin-top:8px}.kan{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.kan li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;font-size:15px}
+.kan button,.kan b{min-height:32px;padding:0 9px;border:1.5px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap;border-radius:4px;display:inline-flex;align-items:center}
+.kan q{quotes:"“" "”"}.kan em{display:block;font-style:normal;color:var(--yok);font-weight:600}
+.sag{display:grid;gap:8px;align-content:start}.sag label{display:flex;gap:9px;align-items:center;min-height:44px;font-weight:500}.sag input{width:20px;height:20px;accent-color:var(--ink);flex:none}.sag button{font-size:14px;border-color:var(--line);padding:0 12px;justify-content:center}
+.suz{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.suz button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:700px){#liste>li{grid-template-columns:34px minmax(0,1fr)}.sag{grid-column:2}}
+</style>
+<style>
+#on{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px 48px;padding:24px;border:3px solid var(--c);border-radius:4px;margin-bottom:44px}
+#on[data-k=dur]{--c:var(--yok)}#on[data-k=tamam]{--c:var(--cel)}#on[data-k=once]{--c:var(--soft)}#on[data-k=oku]{--c:var(--oku)}#on[data-k=hazir]{--c:var(--var)}
+#on h2{font-size:clamp(26px,3.6vw,36px);color:var(--c)}#on ul{margin:14px 0 0;padding-left:20px}#on li{margin:4px 0}
+#on select,#on textarea{width:100%;min-height:44px;margin-top:6px;padding:9px 11px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg)}#on label{font-weight:600}
+@media(max-width:700px){#on{grid-template-columns:minmax(0,1fr);padding:18px}}
+</style>
+<main><section class="band"><div class="in">
+  <div id="on"><div><p class="soft">Araç önerisi</p><h2 id="onb"></h2><p id="onr" style="margin-top:8px;font-weight:600"></p><ul id="onn"></ul></div>
+  <div><label>Son karar senin<select id="karar"></select></label><textarea id="karnot" rows="3" aria-label="Kararın gerekçesi" placeholder="Gerekçen"></textarea><p class="soft" style="margin-top:8px;font-size:15px">Öneri, bulunan eksiklere göre önceliktir. Planın hukuka uygun ya da aykırı olduğuna hükmetmez.</p></div></div>
+  <h2 id="ozet"></h2><p class="soft" id="mod" style="margin-top:8px;max-width:72ch"></p>
+  <div class="suz" role="group" aria-label="Maddeleri süz"><button type="button" data-f="hep" aria-pressed="true">Hepsi</button><button type="button" data-f="sorun" aria-pressed="false">Yalnız sorunlular</button><button type="button" data-f="ekli" aria-pressed="false">Taslağa girenler</button></div>
+  <ol id="liste"></ol>
+  <style>#hes{margin-top:44px}#hes .al{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px 20px;margin-top:18px}#hes label{font-weight:600;font-size:15px}#hes :is(input,select){width:100%;min-height:44px;margin-top:4px;padding:0 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px}#hes table{width:100%;border-collapse:collapse;margin-top:18px}#hes :is(th,td){padding:8px 12px 8px 0;border-top:1.5px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}#hes th{font-size:15px}#hes td:nth-child(3){width:150px}#hes td b[data-p=eksik]{color:var(--yok)}#hes td b[data-p=yeter]{color:var(--var)}#hes td input{margin:0}@media(max-width:600px){#hes td:nth-child(3){width:96px}#hes :is(th,td){padding-right:8px;font-size:15px}}</style>
+  <div id="hes"><h2>Ne kadar park, okul, sağlık alanı gerekiyor?</h2><p class="soft" style="margin-top:8px;max-width:72ch">Parsel alanını ve emsalleri gir, araç ilave nüfusu ve yönetmeliğin istediği en az alanı hesaplar. <strong>Alan eskiden konut değilse eski emsale 0 yaz.</strong> Nüfusu biliyorsan doğrudan yaz.</p>
+  <div class="al"><label>Alan (m²)<input data-h="alan" inputmode="decimal"></label><label>Eski konut emsali<input data-h="e1" inputmode="decimal"></label><label>Yeni konut emsali<input data-h="e2" inputmode="decimal"></label><label>Kişi başı inşaat (m²)<input data-h="kb" inputmode="decimal" placeholder="örnek: 40"></label><label>Ya da ilave nüfus<input data-h="n" inputmode="numeric"></label><label>İlçenin plan nüfusu<select data-h="grup"></select></label></div>
+  <p id="hn" style="margin-top:14px;font-weight:600"></p><div id="ht"></div>
+  <h3 style="margin-top:28px">Binalar arası mesafe</h3><div class="al"><label>Bina yüksekliği 1 (m)<input data-h="y1" inputmode="decimal"></label><label>Bina yüksekliği 2 (m)<input data-h="y2" inputmode="decimal"></label><label>Cepheler arası (m)<input data-h="yol" inputmode="decimal"></label></div><p id="hk" style="margin-top:14px;font-weight:600"></p>
+  <p class="soft" style="margin-top:14px;font-size:15px">Dayanak: MPYY EK-2 ve 26/5. Hesap yalnızca konut nüfusu içindir. İhtiyaç asgari birim alandan küçükse o tesis tek başına ayrılamaz, komşu alanlarla birlikte çözülür.</p></div>
+  <style>#ciz{margin-top:52px}#cizk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 36px;margin-top:22px}#cizh{width:100%;border:1.5px solid var(--line);border-radius:4px;background:#fff;display:block}:is(#cizl,#mevl) table{width:100%;border-collapse:collapse}:is(#cizl,#mevl) :is(th,td){padding:8px 10px 8px 0;border-top:1.5px solid var(--line);text-align:left;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}:is(#cizl,#mevl) th{font-size:15px}:is(#cizl,#mevl) b{color:var(--c)}#mevl [data-p=az]{--c:var(--yok)}#mevl [data-p=cok]{--c:var(--var)}#mevl [data-p=esit]{--c:var(--soft)}#cizl [data-p=farkli]{--c:var(--yok)}#cizl [data-p=uyumlu]{--c:var(--var)}#cizl [data-p=yok]{--c:var(--soft)}#cizb{margin:0;padding-left:20px}#cizb li{margin:6px 0}:is(#cizs,#mevs) select{min-height:44px;max-width:100%;padding:0 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg)}:is(#cizl,#mevl) summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}@media(max-width:760px){#cizk{grid-template-columns:minmax(0,1fr)}:is(#cizl,#mevl) :is(th,td){font-size:14px;padding-right:6px}}</style>
+  <div id="ciz"><h2>Çizdiğin plan raporla aynı şeyi mi söylüyor?</h2><p class="soft" style="margin-top:8px;max-width:72ch">Plan çizimini ekle. Araç alanları çizimden ölçüp rapordaki tabloyla karşılaştırır, üst üste binen ve plan sınırından taşan yerleri haritada gösterir. GeoPackage, GeoJSON, DXF ya da Shapefile (shp ve dbf birlikte). Netcad’den DXF ya da Shapefile olarak çıkar. Çizim bilgisayarında okunur.</p>
+  <div class="kur"><label class="btn ana">Plan çizimi seç<input class="sr" type="file" id="cizd" multiple accept=".gpkg,.geojson,.json,.dxf,.shp,.dbf,.cpg"></label><button type="button" id="cizo">Örnek çizimi aç</button><span id="cizm" role="status"></span></div>
+  <div class="kur" id="cizs" hidden><label>Katman <select id="cizkat"></select></label><label>Kullanım adı <select id="cizad"></select></label></div>
+  <div id="cizk" hidden><div><canvas id="cizh" role="img" aria-label="Plan çizimi. Sorunlu yerler kırmızı."></canvas><p class="soft" style="margin-top:8px;font-size:15px">Kırmızı: üst üste binen ya da sınırdan taşan yer. Açık kırmızı: donatı olmaktan çıkan yer.</p></div><div><ul id="cizb"></ul><button type="button" id="cizt" style="margin-top:14px">Alanları donatı hesabına aktar</button></div></div>
+  <p id="cizy" style="margin-top:18px" hidden></p>
+  <div id="cizl" style="margin-top:22px"></div>
+  <div id="mev" hidden><h3 style="margin-top:32px">Mevcut plana göre ne değişti?</h3><p class="soft" style="margin-top:6px;max-width:72ch">Yürürlükteki planın çizimini ekle. Araç hangi park, okul ya da sağlık alanının kalktığını, yerine ne geldiğini gösterir. İki çizim aynı koordinat sisteminde olmalı.</p>
+  <div class="kur"><label class="btn">Mevcut plan çizimi seç<input class="sr" type="file" id="mevd" multiple accept=".gpkg,.geojson,.json,.dxf,.shp,.dbf,.cpg"></label><button type="button" id="mevo">Örnek mevcut planı aç</button><span id="mevm" role="status"></span></div>
+  <div class="kur" id="mevs" hidden><label>Katman <select id="mevkat"></select></label><label>Kullanım adı <select id="mevad"></select></label></div><div id="mevl" style="margin-top:18px"></div></div></div>
+  <div id="paf" hidden style="margin-top:36px"><h2>Pafta raporla aynı şeyi mi söylüyor?</h2><p class="soft" style="margin-top:8px;max-width:72ch">Öneri plan paftasını PDF ya da görüntü olarak ekle. Claude emsal, kat, yol ve kullanım kararlarını okuyup raporla karşılaştırır. Deneme özelliğidir, küçük yazıları yanlış okuyabilir. Pafta Claude’a gönderilir.</p>
+  <div class="kur"><label class="btn">Pafta ekle<input class="sr" type="file" id="pafd" accept="application/pdf,image/png,image/jpeg,image/webp"></label><span id="pafr" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="pafn">ya da raporun sayfası</label><input id="pafn" type="number" min="1" style="width:84px;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg)"><button type="button" id="pafb">Bu sayfayı oku</button></span><span id="pafm" role="status"></span></div><div id="pafl"></div></div>
+</div></section>
+
+<style>#pafl>div{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) 84px;gap:4px 18px;padding:12px 0;border-top:1.5px solid var(--line)}#pafl b{color:var(--c)}#pafl [data-p=farkli]{--c:var(--yok)}#pafl [data-p=uyumlu]{--c:var(--var)}#pafl [data-p=belirsiz]{--c:var(--cel)}@media(max-width:600px){#pafl>div{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band" id="par"><div class="in"></div></section>
+<section class="band" id="gun"><div class="in"></div></section>
+<style>[data-kim=mimar] main>section:not(#par,#gun,#guv),:is([data-kim=belediye],[data-kim=itiraz],[data-kim=peyzaj]) #gun,[data-kim=peyzaj] main>section:is(#tas),:is([data-kim=mimar],[data-kim=peyzaj]) #ust .in>:not(h1,.lead,.seg),[data-kim=peyzaj] main>section:first-of-type .in>:not(#ciz,style),[data-kim=peyzaj] :is(#cizl,#cizt){display:none!important}[data-kim=peyzaj] #ciz{margin-top:0}#par{border-top:1.5px solid var(--line)}</style>
+<style>#tas{background:var(--alan)}#metin{width:100%;min-height:440px;margin-top:18px;padding:22px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);line-height:1.55;resize:vertical}</style>
+<section class="band" id="tas"><div class="in"><h2 id="tasad"></h2>
+  <p class="soft" id="tasac" style="margin-top:8px;max-width:72ch"></p>
+  <textarea id="metin" aria-labelledby="tasad"></textarea>
+  <div class="kur" style="margin-top:12px"><button type="button" class="ana" id="kopya">Metni kopyala</button><button type="button" id="indir" hidden>Dosya olarak indir</button><button type="button" id="yenile">Maddelerden yeniden oluştur</button><span id="kd" role="status"></span></div>
+</div></section>
+
+<style>#guv .iki{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 48px;margin-top:20px}#guv strong{display:block;font-size:44px;line-height:1}#guv ul{margin:0;padding-left:20px}#guv li{margin:0 0 8px}</style>
+<section class="band" id="guv"><div class="in"><h2>Tek eksik, ikinci bir dosya demek olabilir</h2>
+  <p style="margin-top:12px;max-width:72ch">Tire Hükümet Konağı için 2019’da kabul edilen plan değişikliği, eşdeğer alan ayrılmadığı gerekçesiyle büyükşehirde istenen kullanım dışarıda bırakılarak onandı. İtiraz da kabul edilmeyince 2021’de ikinci bir plan değişikliği hazırlandı. Listenin 6. maddesi tam olarak bunu sorar. <a style="color:inherit" href="https://webdosya.csb.gov.tr/db/izmir/duyurular/aciklama_1000_planraporu-20220216080824.pdf">Kaynak: planın açıklama raporu, s. 16</a></p>
+  <h2 style="margin-top:44px">Ne kadar güvenebilirsin?</h2><div class="iki">
+  <div><strong>45 raporda 10 hata</strong><p style="margin-top:8px">Hesap denetimi, Bakanlık sitesinde yayımlanmış 45 gerçek raporun (1.086 sayfa) 9’unda 10 alan ya da tablo uyumsuzluğu buldu. Hepsi sayfasından doğrulandı. Bu raporların 21’i, kurallar yazıldıktan sonra ilk kez açıldı: orada 2 gerçek hata buldu, 2 kez yanlış alarm verdi. O iki neden düzeltildi, yeni raporlarda yine yanılabilir.</p></div>
+  <ul><li>Çizim ölçümü üç ülkeden 9 gerçek çizimde (yaklaşık 9.000 alan) ayrı bir hesapla karşılaştırıldı, alanlar ve çakışmalar tuttu. Türkiye’den olanların hepsi Tire’den. Çizim ile rapor karşılaştırması Tire’nin gerçek çiziminde ve altı ilin yayımlanmış raporlarındaki tablolarda sınandı. O altısında gerçek çizim yoktu, çizim tablodan üretildi.</li><li>Çekme sınırı hesabı 400 rastgele parselde sınandı, en büyük sapma 0,06 m². Bina modeli okuyucusu herkese açık 5 IFC modelinde ayrı bir programla karşılaştırıldı, şekli okunabilen mahal ve döşemelerin alanı tuttu. Türkiye’den gerçek bir ruhsat dosyasında henüz denenmedi.</li><li>Cephe güneşi hesabı bağımsız bir programla %1’in altında, NASA’nın güney cephe değeriyle %16’ya varan farkla karşılaştırıldı. Kütleleri kıyaslamak içindir, kesin değer değildir.</li><li> Mesafeler kuş uçuşudur, yürüme yolu daha uzundur. NCZ dosyası okunmaz.</li><li>“Bulunamadı”, belgenin hiç olmadığı ya da planın hukuka aykırı olduğu anlamına gelmez. Belge dosyanın ekinde olabilir.</li><li>16 maddede kelime taraması yapılır. İfadenin geçtiğini gösterir, yeterli olup olmadığını plancı söyler.</li><li>Tabloyu resim olarak içeren ya da taranmış sayfalar okunamaz, araç bu sayfaları bildirir.</li><li>Öneri, eksiklerin ağırlığına göre üretilir. Kamu yararı ve plan bütünlüğünü değerlendirmez.</li><li>Pafta okuma deneme özelliğidir, küçük yazıları yanlış okuyabilir.</li><li>Maddeler ve EK-2 tablosu 29 Aralık 2026’da mevzuat.gov.tr’deki metinle karşılaştırıldı. Sonraki değişiklikleri kontrol et.</li></ul></div>
+  <p class="soft" style="margin-top:22px">Deneme sürümü. Hazırlayan: Samet Badur, Dokuz Eylül Üniversitesi Şehir ve Bölge Planlama. Hukuki görüş değildir.</p>
+</div></section></main>
+
+<style>dialog{width:min(900px,94vw);max-height:92vh;padding:0;border:0;border-radius:6px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}dialog header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;background:var(--bg);border-bottom:1.5px solid var(--line);font-weight:600}dialog canvas{display:block;width:100%;height:auto;background:#fff}</style>
+<dialog id="say" aria-label="Rapor sayfası"><header><span id="sayad"></span><button type="button" id="sayk">Kapat</button></header><canvas id="tuval"></canvas><p id="duz" style="padding:20px"></p></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="sayi.js"></script>
+<script src="tablo.js"></script>
+<script src="hesap.js"></script>
+<script src="polygon.js"></script>
+<script src="cizim.js"></script>
+<script src="parsel.js"></script>
+<script src="denetim.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const {M,S,SORUN,ORNEK,ORNEKCIZIM,ORNEKMEVCUT,ORNEKTABLO,cizimSat,sade,tara,sor,birlestir,taslak,oner,DEG,revMi,KARAR,paftaSor,paftaAl}=Denetim,AN='plan-on-denetim-3';
+const KIM={buro:['Teslimden önce hatanı bul: tablo hesapları tutuyor mu, raporda hangi başlık eksik?','Teslim tarihi','Teslim öncesi kontrol listesi','Dosya belediyeye gitmeden önce büroda tamamlanır. Metni düzenleyebilir, kopyalayıp ekibe gönderebilirsin.'],
+ belediye:['Dosyayı komisyona göndermeden önce gör: neyin tamamlanması istenmeli?','Eksiklerin tamamlanma tarihi','Eksiklik bildirimi taslağı','“Taslağa ekle” seçili maddelerden oluşur. İmzadan önce sorumlu plancı kontrol eder.'],
+ mimar:['Bu parsele ne sığar? Çizdiğin bina imar durumuna uyuyor mu, enerji sınırını aşıyor mu?','','Kontrol listesi',''],peyzaj:['Yeşil alan yetiyor mu? Hangi park kalkmış, parselde kaç ağaç gerekir?','','Kontrol listesi',''],
+ itiraz:['Bu plana itiraz edelim mi, edeceksek hangi gerekçeyle?','Askının son günü','İtiraz gerekçesi taslağı','“Taslağa ekle” seçili maddelerden oluşur. Göndermeden önce bir plancı ve hukukçu okumalı.']},TUR=['yog','kat','don','yol','fon'];
+let st,suz='hep',pdf=null,sayfa=null,mesgul=false,iptal=0;
+const bos=o=>({...o,items:o.items.map(x=>{const ekle=x.ekle??(x.s==='yok'||x.s==='cel');return{...x,ekle,ilk:x.ilk??{s:x.s,b:x.b,kan:x.kan,ekle}}})});
+const kaydet=()=>{try{localStorage.setItem(AN,JSON.stringify(st))}catch{}};
+const it=n=>st.items.find(x=>x.no===n),der=(m,h)=>{$('durum').textContent=m;$('durum').style.color=h?'var(--yok)':''};
+function kalan(){const v=$('son').value;if(!v){$('kalan').textContent='';return}const[y,a,g]=v.split('-').map(Number),t=new Date(),k=Math.round((Date.UTC(y,a-1,g)-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);$('kalan').textContent=k>0?`${k} gün kaldı.`:k===0?'Son gün bugün.':'Tarih geçti.';$('kalan').style.color=k<=7?'var(--yok)':''}
+function pafta(){$('pafta').innerHTML=st.items.map(x=>`<a href="#m${x.no}" data-n="${x.no}" data-s="${x.s}" aria-label="Madde ${x.no}, ${esc(M[x.no-1].k)}: ${S[x.s]}">${x.no}<small>${esc(M[x.no-1].k)}</small></a>`).join('');
+  const c=k=>st.items.filter(x=>x.s===k).length,p=[[c('yok'),'maddede karşılık bulunamadı'],[c('cel'),'çelişki var'],[c('oku'),'madde okunmalı']].filter(a=>a[0]);$('ozet').textContent=p.length?p.map(a=>a.join(' ')).join(', '):'Açık eksik görünmüyor'}
+function liste(){const g={yok:0,cel:1,kis:2,uzm:3,oku:4,var:5,ger:6};
+  const L=st.items.filter(x=>suz==='hep'||(suz==='ekli'?x.ekle:SORUN.includes(x.s))).sort((a,b)=>g[a.s]-g[b.s]||M[b.no-1].w-M[a.no-1].w||a.no-b.no);
+  $('liste').innerHTML=L.map(x=>{const m=M[x.no-1];return `<li id="m${x.no}" data-n="${x.no}" data-s="${x.s}"><span class="no">${x.no}</span><div><h3>${esc(m.q)}</h3><p class="day">${esc(m.d)}</p><textarea id="b${x.no}" rows="2" aria-label="Madde ${x.no} bulgusu">${esc(x.b)}</textarea>${SORUN.includes(x.s)?`<p class="coz"><b>Yapılacak:</b> ${esc(m.c)}</p>`:''}${x.kan.length?`<ul class="kan">${x.kan.map(k=>`<li>${sayfa?`<button type="button" data-p="${+k.p}">s. ${+k.p}</button>`:`<b>s. ${+k.p}</b>`}<span><q>${esc(k.a)}</q>${k.ok===false?'<em>Bu alıntı PDF’de bulunamadı, güvenme.</em>':''}</span></li>`).join('')}</ul>`:''}</div><div class="sag"><select id="s${x.no}" aria-label="Madde ${x.no} sonucu">${Object.entries(S).map(([k,v])=>`<option value="${k}"${k===x.s?' selected':''}>${v}</option>`).join('')}</select><label><input type="checkbox" id="e${x.no}"${x.ekle?' checked':''}>Taslağa ekle</label><button type="button" data-geri${x.s===x.ilk.s&&x.b===x.ilk.b?' hidden':''}>İlk sonuca dön</button></div></li>`}).join('')||'<li><span></span><p>Bu süzgeçte madde yok.</p></li>'}
+function oneri(){const o=oner(yk());$('on').dataset.k=o.k;$('onb').textContent=o.baslik;$('onr').textContent=`Mevzuata uyum riski: ${o.risk}`;$('onn').innerHTML=o.neden.map(n=>`<li>${esc(n)}</li>`).join('')}
+const PD={farkli:'Farklı',uyumlu:'Uyumlu',belirsiz:'Gözle bak'};
+function paftaCiz(){$('pafl').innerHTML=(st.pafta?.satir||[]).map(r=>`<div data-p="${r.s}"><strong>${esc(r.konu)}</strong><span>Pafta: ${esc(r.pafta)}</span><span>Rapor: ${esc(r.rapor)}</span><b>${PD[r.s]}</b></div>`).join('')}
+function hesap(tam){const h=st.hes??={},o=Hesap.yap(h);if(tam)document.querySelectorAll('[data-h]').forEach(e=>e.value=h[e.dataset.h]??(e.dataset.h==='grup'?0:''));
+  $('hn').textContent=o.n>0?`İlave nüfus: ${Hesap.yz(o.n)} kişi`+(o.nasil==='elle girildi'?'':` (${o.nasil})`):o.n===0?'Emsal artmıyor, ilave nüfus çıkmıyor.':'';
+  const drm=r=>r.s?`<b data-p="${r.s}">${r.s==='eksik'?Hesap.yz(r.fark)+' m² eksik':'Yeterli'}</b>`:'';
+  if(tam||!$('ht').firstChild||!o.R.length)$('ht').innerHTML=o.R.length?`<table><thead><tr><th>Donatı</th><th>En az</th><th>Planda (m²)</th><th>Sonuç</th></tr></thead><tbody>${o.R.map((r,i)=>`<tr><td>${esc(r.ad)}</td><td></td><td><input data-v="${i}" inputmode="decimal" aria-label="${esc(r.ad)}, planda ayrılan m²" value="${esc(h.v?.[i]??'')}"></td><td></td></tr>`).join('')}</tbody></table>`:'';
+  document.querySelectorAll('#ht tbody tr').forEach((t,i)=>{const r=o.R[i];t.children[1].innerHTML=`${Hesap.yz(r.ger)} m²${r.kucuk?`<br><span class="soft" style="font-size:14px">birim en az ${Hesap.yz(r.as)}</span>`:''}`;t.children[3].innerHTML=drm(r)});
+  $('hk').textContent=o.K>0?`En az ${Hesap.yz(o.K,2)} m olmalı.`+(o.ks?o.ks==='eksik'?` ${Hesap.yz(o.K-o.yol,2)} m eksik.`:' Yeterli.':''):''}
+// Çizim denetimi
+let CF=null,CO=null,EF=null,EK=[];
+const renk=a=>{const s=sade(a);for(const[r,c]of[[/ticaret.*konut|konut.*ticaret/,'#f0a35e'],[/konut/,'#f5df6b'],[/park|yesil|orman|agac|rekreasyon|spor|zeytin|tarim/,'#8fcf8a'],[/egitim|okul|lise/,'#7fb2ea'],[/saglik|hastane/,'#f2a0b9'],[/ticaret|merkez/,'#e8705f'],[/sanayi|lojistik|depo|endustri/,'#b59ad6'],[/yol|kaldirim|refuj|otopark/,'#d0d2d6'],[/ibadet|cami|kultur|sosyal|resmi|belediye/,'#9fd6d2']])if(r.test(s))return c;return'#e4e0d6'};
+function cizHarita(){const c=$('cizh'),w=1000;let[a,b,d,e]=[1/0,1/0,-1/0,-1/0];for(const g of CO.G){a=Math.min(a,g.k[0]);b=Math.min(b,g.k[1]);d=Math.max(d,g.k[2]);e=Math.max(e,g.k[3])}const o=(w-40)/Math.max(d-a,e-b);c.width=w;c.height=Math.max(260,(e-b)*o+40);const x=c.getContext('2d'),yol=P=>{x.beginPath();for(const H of P)for(const h of H){h.forEach((p,i)=>x[i?'lineTo':'moveTo'](20+(p[0]-a)*o+(w-40-(d-a)*o)/2,c.height-20-(p[1]-b)*o));x.closePath()}};x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);for(const g of [...CO.G].sort((p,q)=>q.a-p.a)){yol(g.P);if(g.sn){if(/onama/.test(sade(g.ad))){x.strokeStyle='#15171b';x.lineWidth=2.5;x.setLineDash([12,6]);x.stroke();x.setLineDash([])}}else{x.fillStyle=renk(g.ad);x.fill('evenodd');x.strokeStyle='#5c5f66';x.lineWidth=.6;x.stroke()}}for(const q of EK){yol(q.P);x.fillStyle='#c8102e73';x.fill('evenodd')}for(const q of[...CO.C,...CO.D]){yol(q.P);x.fillStyle='#c8102ecc';x.fill('evenodd');x.strokeStyle='#c8102e';x.lineWidth=3;x.stroke()}}
+const cm=(m,h)=>{$('cizm').textContent=m;$('cizm').style.color=h?'var(--yok)':''};
+function cizCiz(){const z=st.ciz;$('cizk').hidden=!z;$('cizh').parentNode.hidden=!CO;$('cizs').hidden=!CF||CF.ornek;$('cizl').innerHTML='';mevCiz();yesilCiz();if(!z){return}
+  const B=cizimSat(z,st.rev),hb=z.kh?a=>Hesap.yz(a/1e4,2)+' ha':a=>Hesap.yz(a,2)+' m²';
+  $('cizb').innerHTML=(B.length?B:[z.raporlu?'Çakışma, taşma ya da rapordan farklı alan bulunmadı.':'Çakışma ya da taşma bulunmadı.']).map(b=>`<li>${esc(b)}</li>`).join('')+(z.mes||[]).filter(m=>!m.uzak).map(m=>`<li class="soft">${esc(m.ad)}: bütün konut alanlarına kuş uçuşu ${m.m} m içinde</li>`).join('')+(z.hata?`<li>${z.hata} şekil karşılaştırılamadı, çizimi gözle kontrol et.</li>`:'');
+  const sat=L=>`<table><thead><tr><th>Kullanım</th><th>Çizimde</th><th>Raporda</th><th>Sonuç</th></tr></thead><tbody>${L.map(s=>`<tr data-p="${s.s}"><td>${esc(s.ad)}</td><td>${hb(s.a)}</td><td>${s.rap?esc(s.rap)+` (s. ${+s.p})`:''}</td><td><b>${{farkli:'Farklı',uyumlu:'Uyumlu',yok:'Raporda bulunamadı'}[s.s]}</b></td></tr>`).join('')}</tbody></table>`;
+  const f=z.tab.filter(s=>s.s==='farkli'),u=z.tab.filter(s=>s.s==='uyumlu'),y=z.tab.filter(s=>s.s==='yok');
+  $('cizl').innerHTML=(z.raporlu?'':'<p>Raporla karşılaştırmak için rapor PDF’sini de seç.</p>')+(f.length?sat(f):'')+(u.length?`<details${f.length?'':' open'}><summary>${u.length} kullanımın alanı raporla uyumlu</summary>${sat(u)}</details>`:'')+(y.length?`<details${z.raporlu?'':' open'}><summary>${z.raporlu?`${y.length} kullanım rapordaki tablolarda bulunamadı`:`Çizimde ${y.length} kullanım var`}</summary>${sat(y)}</details>`:'')}
+async function cizOlc(){if(!CF||mesgul)return;mesgul=true;const F=CF.kat==='*'?CF.F:CF.F.filter(f=>f.kat===CF.kat),b=iptal;try{cm('Alanlar ölçülüyor.');CO=await Cizim.olc(F,CF.adk,sade,polygonClipping,async p=>{cm(`Çizim denetleniyor, %${Math.round(p*100)}.`);await new Promise(r=>setTimeout(r))});if(b!==iptal){CO=null;return}
+    const L=st.ornek?(CF.ornek?ORNEKTABLO:null):sayfa?.L,T=(L?Cizim.karsilastir(CO.S,L,sade,Sayi.oku):CO.S.map(s=>({...s,s:'yok',rap:'',p:0}))).map(({ad,n,a,sn,s,rap,p,eski})=>({ad,n,a,sn,s,eski,rap:(rap||'').replace(/hektar\S*/i,'ha').replace(/^[\d.,]+$/,'$& m²'),p})),mes=Cizim.mesafe(CO.G,sade).map(({ad,m,n,uzak})=>({ad,m,n,uzak})),kh=CO.S.reduce((a,s)=>a+(s.sn?0:s.a),0)>2e5,tp=A=>({n:A.length,a:A.reduce((q,c)=>q+c.a,0),ilk:A[0]?(A[0].y?`${A[0].x} ile ${A[0].y}, ${Hesap.yz(A[0].a,2)} m²`:`${A[0].x}, ${Hesap.yz(A[0].a,2)} m²`):''});
+    st.ciz={cift:CO.T.length?{n:CO.T.reduce((q,t)=>q+t.n,0),ad:CO.T[0].ad}:null,ad:CF.ad,tab:T,farkli:T.filter(s=>s.s==='farkli').map(s=>({...s,kh})),cak:tp(CO.C),dis:tp(CO.D),uzak:mes.filter(m=>m.uzak),mes,hata:CO.hata,raporlu:!!L,kh,don:Cizim.donati(CO.S,sade),yes:(L=>L.length?{n:L.length,a:L.reduce((q,g)=>q+g.a,0),k:Math.min(...L.map(g=>g.a)),b:Math.max(...L.map(g=>g.a)),p:L.filter(g=>g.a<500).length}:null)(CO.G.filter(g=>!g.sn&&Cizim.grup(g.ad,sade)==='Park ve yeşil alan'))};EK=[];
+    cizHarita();cizCiz();metin();kaydet();cm(`Bitti. ${CO.G.length} alan ölçüldü.`);if(EF)setTimeout(mevOlc)}catch{CO=null;cm('Çizim ölçülemedi.',1)}finally{mesgul=false}}
+// Mevcut plan
+const mm=(m,h)=>{$('mevm').textContent=m;$('mevm').style.color=h?'var(--yok)':''};
+const sutun=X=>[...new Set([...Cizim.alanAdi(X,sade),...new Set(X.flatMap(f=>Object.keys(f.oz)))])].filter(k=>k!=='fid');
+const secz=(L,v)=>L.map(k=>`<option value="${esc(k)}"${k===v?' selected':''}>${k==='*'?'Bütün çizim':esc(k)}</option>`).join('');
+function mevAc(F,ad){const dx=/\.dxf$/i.test(ad),d=!dx&&Cizim.derece(F);if(d!==CF.der)return mm('İki çizimin koordinat sistemi farklı. İkisini de aynı sistemde dışa aktar.',1);if(d)Cizim.metre(F,CF.b);const K=[...new Set(F.map(f=>f.kat))],say=k=>{const X=F.filter(f=>f.kat===k);return Cizim.alanAdi(X.slice(0,400),sade).length?X.length:0},kat=dx||K.length===1?'*':K.sort((a,b)=>say(b)-say(a))[0];EF={F,ad,K,kat};mevSut();return mevOlc()}
+function mevSut(){const L=sutun(EF.kat==='*'?EF.F:EF.F.filter(f=>f.kat===EF.kat));EF.adk=L[0];$('mevkat').innerHTML=secz(EF.kat==='*'?['*']:EF.K,EF.kat);$('mevad').innerHTML=secz(L,L[0])}
+async function mevOlc(){if(!EF||!CO||mesgul)return;mesgul=true;const b=iptal;try{mm('Mevcut plan ölçülüyor.');const X=EF.kat==='*'?EF.F:EF.F.filter(f=>f.kat===EF.kat),O=await Cizim.olc(X,EF.adk,sade,polygonClipping),f=await Cizim.fark(O.G,CO.G,sade,polygonClipping,async p=>{mm(`Karşılaştırılıyor, %${Math.round(p*100)}.`);await new Promise(r=>setTimeout(r))});if(b!==iptal||!st.ciz)return;EK=f.K;st.ciz.fark={ad:EF.ad,T:f.T,K:f.K.slice(0,40).map(({a,x,y,gx})=>({a,x,y,gx})),n:f.K.length,top:f.K.reduce((q,k)=>q+k.a,0),hata:f.hata};cizHarita();cizCiz();metin();kaydet();mm('Bitti.')}catch(e){mm(e.message==='yer'?'İki çizim üst üste gelmiyor. Koordinat sistemleri farklı olabilir.':e.message==='bos'?'Kullanım adı okunamadı. Katmanı ya da kullanım adını değiştir.':'Karşılaştırma yapılamadı.',1)}finally{mesgul=false}}
+function mevCiz(){const f=st.ciz?.fark;$('mev').hidden=!st.ciz;$('mevs').hidden=!EF||EF.ornek;$('mevo').hidden=!CF?.ornek;if(!f){$('mevl').innerHTML='';return}const hb=st.ciz.kh?a=>Hesap.yz(a/1e4,2)+' ha':a=>Hesap.yz(a,2)+' m²',es=t=>Math.max(50,t.e*.01),T=t=>{const d=t.y-t.e,p=Math.abs(d)<=es(t)?'esit':d<0&&t.don?'az':d>0&&t.don?'cok':'esit';return`<tr data-p="${p}"><td>${esc(t.ad)}</td><td>${hb(t.e)}</td><td>${hb(t.y)}</td><td><b>${Math.abs(d)<=es(t)?'Değişmedi':(d>0?'+':'−')+hb(Math.abs(d))}</b></td></tr>`},D=f.T.filter(t=>t.don),O=f.T.filter(t=>!t.don),bas='<thead><tr><th>Kullanım</th><th>Mevcut</th><th>Öneri</th><th>Fark</th></tr></thead>';
+  $('mevl').innerHTML=`<table>${bas}<tbody>${D.map(T).join('')}</tbody></table><details><summary>Öteki kullanımlar</summary><table>${bas}<tbody>${O.map(T).join('')}</tbody></table></details>`+(f.n?`<p style="margin-top:18px"><strong>${Hesap.yz(f.n)} yerde</strong> donatı alanı başka kullanıma geçmiş ya da öneride boş kalmış, toplam ${hb(f.top)}. Haritada açık kırmızı. En büyükleri:</p><ul style="padding-left:20px;margin:8px 0 0">${f.K.slice(0,8).map(k=>`<li>${esc(k.x)} yerine ${k.y?esc(k.y):'öneride karşılığı yok'}: ${hb(k.a)}</li>`).join('')}</ul>`:'<p style="margin-top:14px">Yer değiştiren donatı alanı bulunmadı.</p>')+'<p class="soft" style="margin-top:12px;font-size:15px">Gruplama kullanım adına göre yapılır. İki planın sınırı ya da çizim ölçeği farklıysa fark bundan da doğabilir.</p>'}
+// Yeşil alan özeti
+function yesilCiz(){const y=st.ciz?.yes;$('cizy').hidden=!y;if(!y)return;const n=Hesap.say(st.hes?.n);$('cizy').innerHTML=`<strong>Yeşil alan:</strong> ${y.n} parça, toplam ${Hesap.yz(y.a)} m². En küçüğü ${Hesap.yz(y.k)} m², en büyüğü ${Hesap.yz(y.b)} m².${y.p?` ${y.p} tanesi 500 m²’den küçük.`:''}${n>0?` ${Hesap.yz(n)} kişiye göre kişi başı ${Hesap.yz(y.a/n,1)} m².`:''} <label>Plan nüfusu <input id="cizn" inputmode="numeric" value="${esc(st.hes?.n??'')}" style="width:120px;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg)"></label>`;$('cizn').onchange=e=>{st.hes={...st.hes,n:e.target.value};hesap(1);yesilCiz();metin();kaydet()}}
+function cizAc(F,ad,ornek){const K=[...new Set(F.map(f=>f.kat))],dx=/\.dxf$/i.test(ad),say=k=>{const X=F.filter(f=>f.kat===k),A=Cizim.alanAdi(X.slice(0,400),sade);return A.length?X.length:0};const b=!dx&&Cizim.metre(F);const kat=dx||K.length===1?'*':K.sort((a,b)=>say(b)-say(a))[0],X=kat==='*'?F:F.filter(f=>f.kat===kat),A=Cizim.alanAdi(X,sade),H=[...new Set(X.flatMap(f=>Object.keys(f.oz)))].filter(k=>k!=='fid');CF={F,ad,ornek,kat,adk:A[0]||H[0],b,der:!!b};EF=null;$('mevm').textContent='';
+  $('cizkat').innerHTML=(kat==='*'?['*']:K).map(k=>`<option value="${esc(k)}">${k==='*'?'Bütün çizim':esc(k)}</option>`).join('');$('cizkat').value=kat;$('cizad').innerHTML=[...new Set([...A,...H])].map(k=>`<option>${esc(k)}</option>`).join('');$('cizad').value=CF.adk;return cizOlc()}
+const PH={buro:'Plan koşulları bu parsele sığıyor mu?',mimar:'Bu parsele ne sığar?',peyzaj:'Parselde bahçeye ne kalıyor?'};
+const yk=()=>['mimar','peyzaj'].includes(st.kim)?{...st,kim:'buro'}:st;
+function metin(zorla){oneri();if(zorla||!st.elle){st.elle=false;st.metin=taslak(yk())}$('metin').value=st.metin}
+function uygula(){for(const x of st.items){const t=M[x.no-1].t,rv=st.rev&&DEG.includes(x.no),ol=!rv&&(!t||t.some(k=>st.tur.includes(k)));if(!ol&&(x.oto||x.s!=='ger'))Object.assign(x,{s:'ger',ekle:false,oto:true,kan:[],b:rv?'Bu hüküm plan değişiklikleri içindir, revizyon ve ilave planda aranmaz.':'İşaretlenen değişiklik türünde aranmaz.'});else if(ol&&x.oto)Object.assign(x,x.ilk,{oto:false})}}
+function ciz(){const k=KIM[st.kim];document.body.dataset.kim=st.kim;$('k-'+st.kim).checked=true;$('rev').checked=!!st.rev;$('turk').hidden=!!st.rev;for(const t of TUR)$('t-'+t).checked=st.tur.includes(t);$('soru').textContent=k[0];$('ciz').querySelector('h2').textContent=st.kim==='peyzaj'?'Plandaki yeşil alan yetiyor mu?':'Çizdiğin plan raporla aynı şeyi mi söylüyor?';{const h=$('par').querySelector('h2');if(h)h.textContent=PH[st.kim]||PH.buro}$('sonad').textContent=k[1];$('tasad').textContent=k[2];$('tasac').textContent=k[3];$('ad').value=st.ad;$('son').value=st.son||'';$('mod').textContent=st.mod;$('karar').value=st.karar||'';$('karnot').value=st.karnot||'';kalan();pafta();liste();paftaCiz();cizCiz();hesap(1);metin();kaydet()}
+function yeni(o){st=bos({son:'',elle:false,kim:st?.kim||'buro',tur:st?.tur||[...TUR],...o});uygula();ciz()}
+
+$('liste').addEventListener('input',e=>{const li=e.target.closest('li[data-n]');if(!li)return;const x=it(+li.dataset.n);
+  if(e.target.id[0]==='b')x.b=e.target.value;else if(e.target.id[0]==='e')x.ekle=e.target.checked;else{x.s=e.target.value;x.ekle=x.s==='yok'||x.s==='cel';{const c=li.querySelector('.coz');if(c)c.hidden=!SORUN.includes(x.s)}li.dataset.s=x.s;li.querySelector('[type=checkbox]').checked=x.ekle;pafta()}
+  li.querySelector('[data-geri]').hidden=x.s===x.ilk.s&&x.b===x.ilk.b;metin();kaydet()});
+$('liste').addEventListener('click',e=>{const p=e.target.closest('[data-p]'),g=e.target.closest('[data-geri]');if(p)goster(+p.dataset.p);if(g){const x=it(+g.closest('li').dataset.n);Object.assign(x,x.ilk);ciz()}});
+$('pafta').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();if(!$('m'+a.dataset.n))suzgec('hep');$('m'+a.dataset.n).scrollIntoView({block:'start'});$('s'+a.dataset.n).focus({preventScroll:true})});
+function suzgec(f){suz=f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));liste()}
+document.querySelector('.suz').onclick=e=>{const b=e.target.closest('[data-f]');if(b)suzgec(b.dataset.f)};
+document.querySelectorAll('[name=kim]').forEach(e=>e.onchange=()=>{st.kim=e.value;if(st.elle)$('kd').textContent='Metin yeni kullanıcıya göre yenilendi.';st.elle=false;suz='hep';suzgec('hep');ciz()});
+$('rev').onchange=()=>{st.rev=$('rev').checked;st.tur=st.rev?[...TUR]:[];uygula();ciz()};
+TUR.forEach(t=>$('t-'+t).onchange=e=>{st.tur=TUR.filter(k=>$('t-'+k).checked);uygula();ciz()});
+document.querySelector('[data-h=grup]').innerHTML=Hesap.GRUP.map((g,i)=>`<option value="${i}">${g}</option>`).join('');
+$('hes').addEventListener('input',e=>{const d=e.target.dataset;st.hes??={};if(d.h)st.hes[d.h]=e.target.value;else if(d.v)(st.hes.v??={})[d.v]=e.target.value;else return;hesap();metin();kaydet()});
+$('cizd').onchange=async e=>{const D=[...e.target.files];if(!D.length||mesgul)return;cm('Çizim okunuyor.');try{const F=await Cizim.ac(D);e.target.value='';if(!F.length)return cm('Dosyada kapalı alan bulunamadı. Alanları kapalı çokgen olarak dışa aktar.',1);await cizAc(F,(D.find(d=>/\.(gpkg|shp|dxf|geojson|json)$/i.test(d.name))||D[0]).name)}catch{e.target.value='';cm('Dosya okunamadı. GeoPackage, GeoJSON, DXF ya da shp ve dbf dosyalarını birlikte seç.',1)}};
+$('cizo').onclick=()=>{if(mesgul)return;if(!st.ornek)return cm('Örnek çizim örnek rapora ait. Önce “Örneği aç”a bas.',1);cizAc(ORNEKCIZIM.map(f=>({...f})),'örnek çizim',true)};
+$('mevd').onchange=async e=>{const D=[...e.target.files];if(!D.length||mesgul)return;if(!CF)return mm('Önce öneri plan çizimini yeniden seç.',1);mm('Çizim okunuyor.');try{const F=await Cizim.ac(D);e.target.value='';if(!F.length)return mm('Dosyada kapalı alan bulunamadı.',1);await mevAc(F,(D.find(d=>/\.(gpkg|shp|dxf|geojson|json)$/i.test(d.name))||D[0]).name)}catch{e.target.value='';mm('Dosya okunamadı. GeoPackage, GeoJSON, DXF ya da shp ve dbf dosyalarını birlikte seç.',1)}};
+$('mevo').onclick=()=>{if(CF?.ornek&&!mesgul){mevAc(ORNEKMEVCUT.map(f=>({...f})),'örnek mevcut plan');EF.ornek=true;$('mevs').hidden=true}};
+$('mevkat').onchange=()=>{EF.kat=$('mevkat').value;mevSut();mevOlc()};$('mevad').onchange=()=>{EF.adk=$('mevad').value;mevOlc()};
+$('cizkat').onchange=()=>{CF.kat=$('cizkat').value;const A=Cizim.alanAdi(CF.F.filter(f=>f.kat===CF.kat),sade);if(A[0]){CF.adk=A[0];if(![...$('cizad').options].some(o=>o.value===A[0]))$('cizad').add(new Option(A[0]));$('cizad').value=A[0]}cizOlc()};$('cizad').onchange=()=>{CF.adk=$('cizad').value;cizOlc()};
+$('cizt').onclick=()=>{const v={};st.ciz.don.forEach((a,i)=>{if(a>0)v[i]=Hesap.yz(a,2)});st.hes={...st.hes,v};hesap(1);metin();kaydet();$('hes').scrollIntoView({block:'start'})};
+$('karar').innerHTML=Object.entries(KARAR).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('karar').onchange=()=>{st.karar=$('karar').value;metin();kaydet()};$('karnot').oninput=()=>{st.karnot=$('karnot').value;metin();kaydet()};
+$('ad').oninput=()=>{st.ad=$('ad').value;metin();kaydet()};$('son').oninput=()=>{st.son=$('son').value;kalan();metin();kaydet()};
+$('metin').oninput=()=>{st.metin=$('metin').value;st.elle=true;kaydet()};
+$('yenile').onclick=()=>{metin(true);kaydet();$('kd').textContent='Taslak yenilendi.'};
+$('kopya').onclick=async()=>{try{await navigator.clipboard.writeText($('metin').value);$('kd').textContent='Kopyalandı.'}catch{$('metin').select();$('kd').textContent='Metin seçildi, Ctrl+C ile kopyala.'}};
+const ornekAc=()=>{iptal++;CF=CO=EF=null;cm('');mm('');pdf=null;sayfa=ORNEK.T;$('derin').disabled=false;yeni({ad:ORNEK.ad,ornek:true,tur:[...TUR],hes:{alan:'5.881,75',e1:'0',e2:'1,60',kb:'40',grup:0,v:{4:'1.260,38'},y1:'25,5',y2:'12,5',yol:'15'},mod:'Bu rapor kurgudur, araç onu şimdi gerçek bir PDF gibi taradı. “Okunmalı”, ifadenin geçtiğini gösterir; yeterli olup olmadığına plancı karar verir.',items:tara(ORNEK.T)})};
+$('ornek').onclick=()=>{ornekAc();der('Örnek rapor açıldı.')};
+
+async function goster(n){$('tuval').hidden=!pdf;$('duz').hidden=!!pdf;if(!pdf){$('duz').textContent=sayfa?.[n-1]||'';$('sayad').textContent=`${st.ad}, sayfa ${n}`;return $('say').showModal()}try{const p=await pdf.getPage(n),v=p.getViewport({scale:1.7}),c=$('tuval');c.width=v.width;c.height=v.height;$('sayad').textContent=`${st.ad}, PDF sayfa ${n}`;$('say').showModal();await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise}catch{der('Sayfa gösterilemedi.',1)}}
+$('sayk').onclick=()=>$('say').close();
+
+async function oku(f){if(!f||mesgul)return;if(!self.pdfjsLib)return der('PDF okuyucu yüklenemedi. Bağlantını kontrol edip sayfayı yenile.',1);
+  if(!/pdf$/i.test(f.type||f.name))return der('Yalnızca PDF yüklenebilir. Word dosyasını önce PDF olarak kaydet.',1);
+  mesgul=true;const b=++iptal;try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    der('PDF açılıyor.');const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise,T=[];
+    for(let i=1;i<=d.numPages;i++){der(`Sayfa ${i} / ${d.numPages} okunuyor.`);const c=await(await d.getPage(i)).getTextContent();T.push(Denetim.metinle(c.items));(T.L??=[]).push(Tablo.satirla(c.items))}
+    if(b!==iptal)return;
+    const bosS=T.map((t,i)=>t.replace(/\s/g,'').length<40?i+1:0).filter(Boolean);
+    if(bosS.length===T.length)return der('Bu PDF taranmış görüntü, içinde okunabilir metin yok. Önce metin tanıma (OCR) uygulanmalı. Ekrandaki sonuçlar değişmedi.',1);
+    if(CF?.ornek){CF=CO=EF=null;cm('');mm('')}else if(CF)setTimeout(cizOlc,50);
+    pdf=d;sayfa=T;$('derin').disabled=false;
+    yeni({ad:f.name.replace(/\.pdf$/i,''),tur:revMi(T)?[...TUR]:[],rev:revMi(T),bosS,mod:`Kelime taraması, ${T.length} sayfa. “Okunmalı”, ifadenin geçtiğini gösterir; içeriğin yeterli olup olmadığına sen karar verirsin. `+(bosS.length?` Metni okunamayan sayfalar: ${bosS.join(', ')}. Bunlara gözle bak.`:''),items:tara(T)});
+    der(st.rev?'Tarama bitti. Rapor bir revizyon ya da ilave plan olarak okundu, yanlışsa işareti kaldır.':'Tarama bitti. Şimdi değişikliğin neyi etkilediğini işaretle.')
+  }catch(e){der(e?.name==='PasswordException'?'PDF parolalı, açılamadı.':'PDF okunamadı. Dosya bozuk olabilir.',1)}finally{mesgul=false;$('dosya').value=''}}
+$('dosya').onchange=e=>oku(e.target.files[0]);
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();oku(e.dataTransfer.files[0])});
+
+let ornekle=null;
+$('derin').onclick=async()=>{if(!sayfa||mesgul||!ornekle)return;
+  if(st.items.some(x=>!x.oto&&(x.s!==x.ilk.s||x.b!==x.ilk.b))&&!$('derin').dataset.on){$('derin').dataset.on=1;$('derin').textContent='Düzeltmelerim silinsin, yorumlat';return der('Claude yorumu, yaptığın düzeltmelerin yerine geçer. Emin isen düğmeye yeniden bas.',1)}
+  delete $('derin').dataset.on;$('derin').textContent='Claude ile yorumlat';
+  mesgul=true;$('derin').disabled=true;const b=iptal,T=sayfa;der('Rapor metni Claude’a gönderildi, 16 madde inceleniyor. Birkaç dakika sürebilir.');
+  try{const q=sor(T,st.rev),r=await ornekle.json(q.istek,{modelTier:'complex'});if(b!==iptal)return;
+    const items=birlestir(r,T),kotu=items.flatMap(x=>x.kan).filter(k=>k.ok===false).length;
+    yeni({ad:st.ad,son:st.son,ornek:st.ornek,pafta:st.pafta,ciz:st.ciz,hes:st.hes,rev:st.rev,bosS:st.bosS,karar:st.karar,karnot:st.karnot,mod:'Claude denetimi. '+(items.flatMap(x=>x.kan).length?'Her alıntı PDF metniyle karşılaştırıldı'+(kotu?`, ${kotu} alıntı eşleşmedi.`:', hepsi eşleşti.'):'Alıntı verilmedi, sonuçları kendin kontrol et.')+(q.atlanan.length?` Rapor uzun olduğu için şu sayfalar gönderilmedi: ${q.atlanan.join(', ')}.`:''),items});der('Claude yorumu bitti. Sonuçları sayfalarından kontrol et.')
+  }catch(e){if(b===iptal)der(e?.code==='rate_limited'?'Claude kullanım sınırına ulaşıldı. Biraz sonra yeniden dene. Kelime taraması duruyor.':e?.code==='not_granted'?'Claude izni verilmedi. Kelime taraması duruyor.':'Claude yorumu tamamlanamadı. Kelime taraması duruyor.',1)}finally{mesgul=false;$('derin').disabled=!sayfa}};
+
+const blob=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.9)),kucult=(k,x,y,w,h)=>{const o=Math.min(1,1500/Math.max(w,h)),c=document.createElement('canvas');c.width=w*o;c.height=h*o;c.getContext('2d').drawImage(k,x,y,w,h,0,0,c.width,c.height);return blob(c)};
+let gorsel=0;
+const paftaOku=async(f,n)=>{if(mesgul)return;const say=(m,h)=>{$('pafm').textContent=m;$('pafm').style.color=h?'var(--yok)':''};if(!sayfa)return say('Önce rapor PDF’sini seç.',1);
+  mesgul=true;const b=iptal;say('Pafta hazırlanıyor.');try{let k;if(n||/pdf$/i.test(f.type||f.name)){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const p=await(n?pdf:await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise).getPage(n||1),v0=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(6,3000/Math.max(v0.width,v0.height))});k=document.createElement('canvas');k.width=v.width;k.height=v.height;await p.render({canvasContext:k.getContext('2d'),viewport:v}).promise}else k=await createImageBitmap(f);
+    const w=k.width,h=k.height,a=w*.55,c=h*.55,G=await Promise.all([[0,0,w,h],[0,0,a,c],[w-a,0,a,c],[0,h-c,a,c],[w-a,h-c,a,c]].slice(0,gorsel).map(q=>kucult(k,...q)));
+    say('Claude paftayı okuyor. Birkaç dakika sürebilir.');const r=await ornekle.json(paftaSor(sayfa),{images:G,modelTier:'complex'});if(b!==iptal)return say('');st.pafta={satir:paftaAl(r)};paftaCiz();metin();kaydet();say(st.pafta.satir.length?'Bitti. “Farklı” olanları paftadan gözünle doğrula.':'Paftada okunabilir bir karar bulunamadı.')
+  }catch(x){say(x?.code==='rate_limited'?'Claude kullanım sınırına ulaşıldı. Biraz sonra yeniden dene.':x?.code==='not_granted'?'Claude izni verilmedi.':'Pafta okunamadı. Daha net bir görüntüyle dene.',1)}finally{mesgul=false}};
+$('pafd').onchange=e=>{const f=e.target.files[0];$('pafd').value='';if(f)paftaOku(f)};
+$('pafb').onclick=()=>{const n=+$('pafn').value;if(!pdf)$('pafm').textContent='Önce rapor PDF’sini seç.';else if(!(n>=1&&n<=pdf.numPages))$('pafm').textContent=`1 ile ${pdf.numPages} arasında bir sayfa yaz.`;else paftaOku(null,n)};
+
+const basla=h=>{let s=h&&h.items?h:null;if(!s)try{s=JSON.parse(localStorage.getItem(AN))}catch{}if(s?.items?.length===16){st=s;if(s.ornek)sayfa=ORNEK.T;ciz();if(!s.ornek)der('Son çalışman açıldı. Sayfaları görmek için PDF’yi yeniden seç.')}else ornekAc()};
+self.claude?.hot?.snapshot?.(()=>st);self.claude?.hot?.ready?self.claude.hot.ready(basla):basla(self.claude?.hot?.data);
+self.claude?.use?.('sample').then(s=>{ornekle=s;$('derin').hidden=$('cnot').hidden=!s;$('derin').disabled=!sayfa;s?.limits?.().then(l=>{gorsel=l?.images?.maxCount||0;$('paf').hidden=!gorsel}).catch(()=>{})}).catch(()=>{});
+const adi=()=>'plan-on-denetim.txt',dosyam=()=>new Blob(['\ufeff'+$('metin').value],{type:'text/plain;charset=utf-8'});
+if(!self.claude){$('indir').hidden=false;$('indir').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(dosyam());a.download=adi();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);$('kd').textContent='İndirildi.'}}
+self.claude?.use?.('downloads').then(d=>{if(!d)return;$('indir').hidden=false;$('indir').onclick=async()=>{try{await d.save({filename:adi(),data:dosyam()});$('kd').textContent='İndirildi.'}catch{$('kd').textContent='İndirilmedi.'}}}).catch(()=>{});
+}
+</script>
+<script src="ifc.js"></script>
+<script src="ornekifc.js"></script>
+<script src="gunes.js"></script>
+<script src="kutle.js"></script>
+<script src="gbolum.js"></script>
+<script src="bolum.js"></script></body></html>
