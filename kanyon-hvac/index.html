@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kanyon-HVAC · Dış Ünite Yeri Ön Değerlendirmesi</title>
+  <style>
+    :root {
+      --navy: #1B365D;
+      --slate: #475569;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #CBD5E1;
+      --amber: #D97706;
+      --green: #15803D;
+      --red: #B91C1C;
+      --blue: #2563EB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #0F172A;
+      line-height: 1.4;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+    header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.2px; }
+    header p { margin: 2px 0 0; font-size: 0.82rem; color: #DCE6F2; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--amber);
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+    .badge.real { background: var(--green); }
+    main {
+      max-width: 1320px;
+      margin: 18px auto;
+      padding: 0 16px 32px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      color: var(--navy);
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 8px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 0.75rem; font-weight: 600; color: var(--slate); }
+    input, select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: #fff;
+      color: #0F172A;
+    }
+    input:focus, select:focus { outline: 2px solid #93C5FD; border-color: var(--blue); }
+    button.primary {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px 14px;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button.primary:hover { background: #264B80; }
+    button.primary:disabled { opacity: 0.6; cursor: wait; }
+    .results { display: flex; flex-direction: column; gap: 16px; }
+    .callout {
+      background: #FEF3C7;
+      border: 1px solid var(--amber);
+      border-left: 5px solid var(--amber);
+      border-radius: 8px;
+      padding: 12px 15px;
+      font-size: 0.87rem;
+      color: #1F2937;
+    }
+    .callout strong.title { display: block; font-size: 0.72rem; color: #92400E; margin-bottom: 4px; letter-spacing: 0.4px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 720px) { .kpis { grid-template-columns: 1fr 1fr; } }
+    .kpi {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+    }
+    .kpi .k-label { font-size: 0.72rem; font-weight: 600; color: var(--slate); }
+    .kpi .k-val { font-size: 1.2rem; font-weight: 800; color: var(--navy); margin-top: 3px; }
+    .kpi .k-sub { font-size: 0.72rem; color: #64748B; margin-top: 2px; }
+    .kpi.good .k-val { color: var(--green); }
+    .kpi.bad .k-val { color: var(--red); }
+    .downloads { display: flex; gap: 10px; flex-wrap: wrap; }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--navy);
+      color: var(--navy);
+      background: #fff;
+    }
+    .dl-btn.main { background: var(--green); border-color: var(--green); color: #fff; }
+    .dl-btn:hover { opacity: 0.9; }
+    .map-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+    svg#canyonMap {
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+      background: #F4F6F9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { border: 1px solid #E2E8F0; padding: 7px 6px; text-align: center; }
+    th { background: var(--navy); color: #fff; font-weight: 600; font-size: 0.73rem; }
+    td.left { text-align: left; font-weight: 600; }
+    tr.row-rec { background: #DCFCE7; }
+    tr.row-worst { background: #FEE2E2; }
+    tr.row-ref { background: #F1F5F9; }
+    .table-wrap { overflow-x: auto; }
+    .note { font-size: 0.74rem; color: #64748B; margin-top: 8px; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.73rem;
+      color: var(--slate);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch {
+      width: 13px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .swatch.present { background: #CBD5E1; border: 1px solid #94A3B8; }
+    .swatch.future { background: transparent; border: 1.5px dashed var(--navy); }
+    .swatch.target { background: #FDE68A; border: 1.5px solid var(--amber); }
+    th abbr {
+      text-decoration: underline dotted rgba(255, 255, 255, 0.7);
+      text-underline-offset: 2px;
+      cursor: help;
+    }
+    .certainty { border-radius: 8px; padding: 10px 14px; font-size: 0.87rem; font-weight: 600; border: 1px solid var(--border); background: #fff; }
+    .certainty:empty { display: none; }
+    .certainty.belirsiz { background: #FFF7ED; border-color: #C2410C; color: #7C2D12; }
+    .certainty.kucuk_fark { background: #FEFCE8; border-color: #A16207; color: #713F12; }
+    .certainty.net { background: #F0FDF4; border-color: var(--green); color: #14532D; }
+    .conf { margin: 0; padding-left: 18px; font-size: 0.84rem; color: #334155; }
+    .conf li { margin-bottom: 6px; }
+    .range { color: #64748B; white-space: nowrap; }
+    .results, .field { min-width: 0; }
+    .err {
+      background: #FEE2E2;
+      border: 1px solid var(--red);
+      color: #7F1D1D;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: none;
+    }
+  </style>
+  <style>
+    #yukleme { position: sticky; top: 0; z-index: 5; background: #FFF7ED; color: #7C2D12; border-bottom: 1px solid #C2410C; padding: 9px 20px; font-size: 0.87rem; font-weight: 600; }
+    #yukleme:empty { display: none; }
+    header .geri { color: #fff; font-size: 0.82rem; }
+  </style>
+  <script>
+    // /api isteklerini sunucu yerine tarayıcıdaki hesap motoruna yönlendirir
+    (() => {
+      const isci = new Worker("isci.js", { type: "module" });
+      const bekleyen = new Map();
+      let no = 0, ilk = true, eski = [];
+      isci.onmessage = ({ data }) => {
+        if (data.tur === "durum") {
+          const el = document.getElementById("yukleme");
+          if (el) el.textContent = data.metin && ilk ? data.metin + " İlk açılış bağlantına göre bir dakikayı bulabilir." : data.metin;
+          return;
+        }
+        if (data.govde.downloads) {
+          ilk = false;
+          eski.forEach(u => URL.revokeObjectURL(u));
+          eski = [];
+          const dugme = { pdf: "dlPdf", epw: "dlEpw", idf: "dlIdf" };
+          for (const [tur, d] of Object.entries(data.dosyalar)) {
+            const u = URL.createObjectURL(new Blob([d.veri], { type: tur === "pdf" ? "application/pdf" : "text/plain;charset=utf-8" }));
+            eski.push(u);
+            data.govde.downloads[tur] = u;
+            document.getElementById(dugme[tur]).download = d.ad;
+          }
+        }
+        bekleyen.get(data.no)(new Response(JSON.stringify(data.govde), { status: data.kod, headers: { "Content-Type": "application/json" } }));
+        bekleyen.delete(data.no);
+      };
+      const asil = window.fetch.bind(window);
+      window.fetch = (url, ayar) => {
+        if (typeof url !== "string" || !url.startsWith("/api/")) return asil(url, ayar);
+        return new Promise(coz => {
+          bekleyen.set(++no, coz);
+          isci.postMessage({ no, yol: url.slice(5), govde: ayar && ayar.body });
+        });
+      };
+    })();
+  </script>
+</head>
+<body>
+  <div id="yukleme" role="status">Araç yükleniyor…</div>
+  <header>
+    <div>
+      <a class="geri" href="/projeler/kanyon-hvac/">← Proje sayfası</a>
+      <h1>Kanyon-HVAC</h1>
+      <p>Çevre imar planına göre yükselince klima dış ünitesi nereye konmalı, kaç kW seçilmeli? İzmir için ön değerlendirme.</p>
+    </div>
+    <span id="provBadge" class="badge">HAZIR</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Parsel ve İmar Girdileri</h2>
+      <form id="analyzeForm">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="mode">Veri Modu</label>
+            <select id="mode">
+              <option value="real-izmir" selected>Gerçek İzmir 2025 (havaalanı ölçümü + OpenStreetMap)</option>
+              <option value="demo">Sentetik Demo (72 Parsel Yapı Adası)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="catalog">VRF / Isı Pompası Kataloğu</label>
+            <select id="catalog">
+              <option value="mitsubishi_puhy_p250" selected>Mitsubishi PUHY-P250YNW (10 HP)</option>
+              <option value="daikin_rxyq10">Daikin VRV RXYQ10T/U (10 HP)</option>
+              <option value="generic_en14511">Generic Inverter VRF (EN 14511)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="parcel_id">Parsel Adı / Etiketi</label>
+            <input id="parcel_id" type="text" value="KSK_Bostanli_1042_7" required />
+          </div>
+          <div class="field real-only">
+            <label for="lat">Enlem</label>
+            <input id="lat" type="number" step="any" min="37.8" max="39.5" value="38.46" required />
+          </div>
+          <div class="field real-only">
+            <label for="lon">Boylam</label>
+            <input id="lon" type="number" step="any" min="26.2" max="28.5" value="27.0975" required />
+          </div>
+          <div class="field full real-only">
+            <label for="elev_m">Parselin kotu (m)</label>
+            <input id="elev_m" type="number" step="any" min="0" max="900" value="8" required />
+          </div>
+          <div class="field">
+            <label for="width_m">Genişlik (m)</label>
+            <input id="width_m" type="number" step="0.5" min="10" max="80" value="22" required />
+          </div>
+          <div class="field">
+            <label for="depth_m">Derinlik (m)</label>
+            <input id="depth_m" type="number" step="0.5" min="12" max="80" value="26" required />
+          </div>
+          <div class="field">
+            <label for="road_facing_side">Yol Cephesi</label>
+            <select id="road_facing_side">
+              <option value="S" selected>Güney (S)</option>
+              <option value="N">Kuzey (N)</option>
+              <option value="E">Doğu (E)</option>
+              <option value="W">Batı (W)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="nizam">Yapı Nizamı</label>
+            <select id="nizam">
+              <option value="ayrik" selected>Ayrık</option>
+              <option value="bitisik">Bitişik</option>
+              <option value="blok">Blok</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="taks">TAKS</label>
+            <input id="taks" type="number" step="0.01" min="0.10" max="0.90" value="0.35" required />
+          </div>
+          <div class="field">
+            <label for="kaks">KAKS (Emsal)</label>
+            <input id="kaks" type="number" step="0.05" min="0.20" max="6.00" value="2.10" required />
+          </div>
+          <div class="field">
+            <label for="kat_adedi">İmar Kat Adedi</label>
+            <input id="kat_adedi" type="number" min="1" max="25" value="7" required />
+          </div>
+          <div class="field">
+            <label for="on_cekme_m">Ön Çekme (m)</label>
+            <input id="on_cekme_m" type="number" step="0.5" min="0" max="15" value="5" required />
+          </div>
+          <div class="field">
+            <label for="arka_cekme_m">Arka Çekme (m)</label>
+            <input id="arka_cekme_m" type="number" step="0.5" min="0" max="20" placeholder="Yönetmelik" />
+          </div>
+          <div class="field">
+            <label for="yan_cekme_m">Yan Çekme (m)</label>
+            <input id="yan_cekme_m" type="number" step="0.5" min="0" max="20" placeholder="Yönetmelik" />
+          </div>
+          <div class="field real-only">
+            <label for="neighbor_floors_present">Komşuların Katı (bugün)</label>
+            <input id="neighbor_floors_present" type="number" min="1" max="25" value="3" required />
+          </div>
+          <div class="field real-only">
+            <label for="neighbor_floors_future">Komşuların Katı (gelecek)</label>
+            <input id="neighbor_floors_future" type="number" min="1" max="25" placeholder="İmar katı" />
+          </div>
+          <div class="field">
+            <label for="existing_floors">Mevcut Kat</label>
+            <input id="existing_floors" type="number" min="1" max="15" value="3" required />
+          </div>
+          <div class="field">
+            <label for="tariff_tl_per_kwh">Elektrik (TL/kWh)</label>
+            <input id="tariff_tl_per_kwh" type="number" step="0.1" min="0.5" max="30" value="4.20" required />
+          </div>
+          <div class="field full">
+            <label for="hvac_capex_tl_per_kw">HVAC Birim Maliyet (TL/kW)</label>
+            <input id="hvac_capex_tl_per_kw" type="number" step="500" min="5000" max="100000" value="18000" required />
+          </div>
+        </div>
+        <button id="runBtn" type="submit" class="primary">Hesapla</button>
+      </form>
+      <p class="note">
+        Boş bırakılan çekme mesafeleri Planlı Alanlar İmar Yönetmeliği md. 23'e göre hesaplanır. Plan notu farklıysa
+        değeri elle gir. Fiyatlar örnektir; kendi teklifini yaz.
+      </p>
+    </section>
+
+    <section class="results">
+      <div id="errBox" class="err"></div>
+
+      <div class="callout">
+        <strong class="title">SONUÇ</strong>
+        <span id="execSummary">Hesaplanıyor…</span>
+      </div>
+
+      <div id="certainty" class="certainty" role="status"></div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="k-label">Orta varsayımda ilk sıra</div>
+          <div id="kpiRec" class="k-val">—</div>
+          <div id="kpiRecSub" class="k-sub">—</div>
+        </div>
+        <div class="kpi bad">
+          <div class="k-label">En sıcak konum</div>
+          <div id="kpiWorst" class="k-val">—</div>
+          <div id="kpiWorstSub" class="k-sub">—</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">10 yıllık fark</div>
+          <div id="kpiTco" class="k-val">—</div>
+          <div class="k-sub">En sıcak konum, çatıya göre</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Solar cam geri ödemesi</div>
+          <div id="kpiPb" class="k-val">—</div>
+          <div id="kpiPbSub" class="k-sub">Örnek fiyatlarla</div>
+        </div>
+      </div>
+
+      <div class="downloads">
+        <a id="dlPdf" class="dl-btn main" href="#" target="_blank">PDF raporu</a>
+        <a id="dlEpw" class="dl-btn" href="#">İklim dosyası (.epw)</a>
+        <a id="dlIdf" class="dl-btn" href="#">EnergyPlus modeli (.idf)</a>
+      </div>
+
+      <div class="card">
+        <h2>Bu sonuç ne kadar güvenilir?</h2>
+        <ul id="confidenceList" class="conf"></ul>
+      </div>
+
+      <div class="card map-row">
+        <div>
+          <h2>Çevre ve bina aralıkları (m)</h2>
+          <svg id="canyonMap" viewBox="-68 -68 136 136" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="legend" aria-label="Harita açıklaması">
+            <span class="legend-item"><span class="swatch present"></span>Bugün (Mevcut)</span>
+            <span class="legend-item"><span class="swatch future"></span>Gelecek İmar Zarfı</span>
+            <span class="legend-item"><span class="swatch target"></span>Hedef Parsel (Gelecek)</span>
+          </div>
+          <p class="note" id="morphLine">—</p>
+        </div>
+        <div class="table-wrap">
+          <h2>Dış ünite yeri karşılaştırması</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Konum</th>
+                <th><abbr title="Yılın en sıcak %0,4'lük diliminin başladığı emiş sıcaklığı">Tasarım °C</abbr></th>
+                <th>En yüksek °C</th>
+                <th><abbr title="Dar aralıkta ünitenin kendi sıcak havasını geri emmesi (varsayım)">Geri emiş</abbr></th>
+                <th><abbr id="limitHead" title="Üreticinin izin verdiği çalışma sınırının aşıldığı saat sayısı">Sınır üstü saat</abbr></th>
+                <th>Kayıp %</th>
+                <th><abbr title="Orta varsayım; parantez içi 9 varsayımın en düşük ve en yükseği">Gereken kW</abbr></th>
+                <th><abbr title="5,6 kW (2 HP) adımıyla yuvarlanmış cihaz boyu">Cihaz kW</abbr></th>
+                <th><abbr title="Mevsimsel soğutma verimlilik oranı — yüksek değer daha az elektrik demektir">sEER</abbr></th>
+                <th>TL/yıl</th>
+                <th><abbr title="Çatıya göre 10 yıllık elektrik farkı (bugünkü değer) + cihaz boyu farkı">10 yıl farkı</abbr></th>
+              </tr>
+            </thead>
+            <tbody id="hvacBody"></tbody>
+          </table>
+          <p class="note" id="parcelInfo">—</p>
+        </div>
+      </div>
+
+      <div class="card table-wrap">
+        <h2>Cam ve yalıtım seçenekleri (örnek fiyatlarla)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Paket</th>
+              <th>En yüksek yük kW</th><th>kWh/m²·yıl</th><th>Cihaz kW</th>
+              <th>TL/yıl</th><th>Ek yatırım</th><th>Cihaz tasarrufu</th><th>Net yatırım</th><th>Geri ödeme</th>
+            </tr>
+          </thead>
+          <tbody id="shellBody"></tbody>
+        </table>
+        <p class="note">
+          <strong>Harita altı terimler:</strong>
+          <strong>λp</strong> = bina taban alanı oranı (0–1),
+          <strong>H_ort</strong> = 150 m çevredeki ortalama bina yüksekliği,
+          <strong>z₀(300°)</strong> = İmbat rüzgârı yönündeki yüzey pürüzlülük uzunluğu (yüksek değer daha fazla rüzgâr kesilmesi demektir).
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const fmt = (n, d = 0) => Number(n).toLocaleString("tr-TR", {
+      minimumFractionDigits: d,
+      maximumFractionDigits: d
+    });
+
+    const optNum = id => {
+      const v = document.getElementById(id).value.trim();
+      return v === "" ? null : Number(v);
+    };
+    const errText = d => typeof d === "string" ? d
+      : Array.isArray(d) ? d.map(x => `${(x.loc || []).slice(-1)[0]}: ${x.msg}`).join(" · ") : "Hesap tamamlanamadı.";
+
+    async function loadCatalogs() {
+      try {
+        const res = await fetch("/api/catalogs");
+        if (!res.ok) return;
+        const data = await res.json();
+        const sel = document.getElementById("catalog");
+        sel.innerHTML = data.catalogs.map(c =>
+          `<option value="${c.id}" ${c.id === "mitsubishi_puhy_p250" ? "selected" : ""}>${c.name}</option>`
+        ).join("");
+      } catch (_) {}
+    }
+
+    function ptsAttr(pts) {
+      return pts.map(([x, y]) => `${x},${-y}`).join(" ");
+    }
+
+    function renderMap(mapData) {
+      const svg = document.getElementById("canyonMap");
+      const parts = [];
+      parts.push(`<rect x="-68" y="-68" width="136" height="136" fill="#F4F6F9"/>`);
+      for (let g = -60; g <= 60; g += 20) {
+        parts.push(`<line x1="${g}" y1="-68" x2="${g}" y2="68" stroke="#E2E8F0" stroke-width="0.35"/>`);
+        parts.push(`<line x1="-68" y1="${g}" x2="68" y2="${g}" stroke="#E2E8F0" stroke-width="0.35"/>`);
+      }
+      mapData.neighbors_present.forEach(p =>
+        parts.push(`<polygon points="${ptsAttr(p)}" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.45" fill-opacity="0.7"/>`)
+      );
+      mapData.neighbors_future.forEach(p =>
+        parts.push(`<polygon points="${ptsAttr(p)}" fill="none" stroke="#1B365D" stroke-width="0.8" stroke-dasharray="2.2,1.6"/>`)
+      );
+      if (mapData.target_present.length) {
+        parts.push(`<polygon points="${ptsAttr(mapData.target_present)}" fill="#93C5FD" stroke="#2563EB" stroke-width="0.6" fill-opacity="0.55"/>`);
+      }
+      if (mapData.target_future.length) {
+        parts.push(`<polygon points="${ptsAttr(mapData.target_future)}" fill="#FDE68A" stroke="#D97706" stroke-width="1.4"/>`);
+      }
+      parts.push(`<text x="0" y="1" font-size="4.4" font-weight="700" text-anchor="middle" fill="#78350F">${mapData.target_floors}K</text>`);
+
+      // İmbat 300° oku ve okunaklı etiket kutusu
+      parts.push(`<line x1="-58" y1="-50" x2="-38" y2="-38" stroke="#0284C7" stroke-width="1.5"/>`);
+      parts.push(`<polygon points="-35,-36 -41,-37 -38,-41.5" fill="#0284C7"/>`);
+      parts.push(`<rect x="-64" y="-61.5" width="27" height="7.5" rx="1.6" fill="#ffffff" fill-opacity="0.94" stroke="#CBD5E1" stroke-width="0.4"/>`);
+      parts.push(`<text x="-50.5" y="-56.5" font-size="3.9" font-weight="700" text-anchor="middle" fill="#0369A1">İmbat 300°</text>`);
+
+      const yon = { N: "K", S: "G", E: "D", W: "B" };
+      const pos = { N: [0, -24], S: [0, 27], E: [27, 1], W: [-27, 1] };
+      for (const [f, [x, y]] of Object.entries(pos)) {
+        const fm = mapData.facades[f];
+        const txt = fm.is_shared_wall ? `${yon[f]}: Ortak` : (fm.width_m === null ? `${yon[f]}: Açık` : `${yon[f]}: ${fmt(fm.width_m, 1)} m`);
+        const color = (!fm.is_shared_wall && fm.hw_ratio >= 2.0) ? "#B91C1C" : "#1B365D";
+        parts.push(`<rect x="${x - 14}" y="${y - 4.5}" width="28" height="8" rx="1.6" fill="#ffffff" fill-opacity="0.93" stroke="#CBD5E1" stroke-width="0.4"/>`);
+        parts.push(`<text x="${x}" y="${y + 1}" font-size="3.6" font-weight="700" text-anchor="middle" fill="${color}">${txt}</text>`);
+      }
+      svg.innerHTML = parts.join("");
+    }
+
+    async function runAnalyze(e) {
+      if (e) e.preventDefault();
+      const btn = document.getElementById("runBtn");
+      const errBox = document.getElementById("errBox");
+      errBox.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Hesaplanıyor…";
+
+      const payload = {
+        mode: document.getElementById("mode").value,
+        catalog: document.getElementById("catalog").value,
+        parcel_id: document.getElementById("parcel_id").value,
+        width_m: Number(document.getElementById("width_m").value),
+        depth_m: Number(document.getElementById("depth_m").value),
+        road_facing_side: document.getElementById("road_facing_side").value,
+        nizam: document.getElementById("nizam").value,
+        taks: Number(document.getElementById("taks").value),
+        kaks: Number(document.getElementById("kaks").value),
+        kat_adedi: Number(document.getElementById("kat_adedi").value),
+        on_cekme_m: Number(document.getElementById("on_cekme_m").value),
+        lat: Number(document.getElementById("lat").value),
+        lon: Number(document.getElementById("lon").value),
+        elev_m: Number(document.getElementById("elev_m").value),
+        yan_cekme_m: optNum("yan_cekme_m"),
+        arka_cekme_m: optNum("arka_cekme_m"),
+        neighbor_floors_present: Number(document.getElementById("neighbor_floors_present").value),
+        neighbor_floors_future: optNum("neighbor_floors_future"),
+        existing_floors: Number(document.getElementById("existing_floors").value),
+        tariff_tl_per_kwh: Number(document.getElementById("tariff_tl_per_kwh").value),
+        hvac_capex_tl_per_kw: Number(document.getElementById("hvac_capex_tl_per_kw").value)
+      };
+
+      try {
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(errText(data.detail));
+
+        const badge = document.getElementById("provBadge");
+        badge.textContent = data.provenance.includes("SYNTHETIC") ? "UYDURMA VERİ" : "GERÇEK İZMİR VERİSİ";
+        badge.className = "badge" + (data.provenance.includes("SYNTHETIC") ? "" : " real");
+
+        const hs = data.hvac_summary;
+        const lbl = data.placement_labels;
+        const un = data.uncertainty;
+        const rg = un.ranges;
+        const pRef = hs.placements["AIRPORT_REF"];
+        const pRec = hs.placements[hs.recommended_placement];
+        const pWorst = hs.placements[hs.worst_placement];
+        const solar = data.shell_comparison[1] || data.shell_comparison[0];
+        const pbText = solar.payback_years === 0 ? "0,0 yıl" : (solar.payback_years !== null ? `${fmt(solar.payback_years, 1)} yıl` : "—");
+
+        document.getElementById("execSummary").textContent =
+          `Havaalanı verisiyle ${fmt(pRef.required_nominal_kw, 1)} kW gereken sistem, en sıcak konumda (${lbl[hs.worst_placement]}) ${fmt(pWorst.required_nominal_kw, 1)} kW gerektiriyor. Varsayımlar değişince bu değer ${fmt(rg[hs.worst_placement].required_kw_min, 1)}–${fmt(rg[hs.worst_placement].required_kw_max, 1)} kW arasında oynuyor.`;
+        const cert = document.getElementById("certainty");
+        cert.className = `certainty ${un.status}`;
+        cert.textContent = un.message;
+        document.getElementById("confidenceList").innerHTML = "";
+        data.confidence.lines.forEach(line => {
+          const li = document.createElement("li");
+          li.textContent = line;
+          document.getElementById("confidenceList").appendChild(li);
+        });
+        document.getElementById("limitHead").textContent = `>${fmt(data.max_outdoor_c)} °C saat`;
+
+        document.getElementById("kpiRec").textContent = lbl[hs.recommended_placement];
+        document.getElementById("kpiRecSub").textContent = `${fmt(pRec.installed_kw, 1)} kW cihaz · ${fmt(pRec.p99_6_intake_c, 1)} °C`;
+        document.getElementById("kpiWorst").textContent = lbl[hs.worst_placement];
+        document.getElementById("kpiWorstSub").textContent = `${fmt(pWorst.installed_kw, 1)} kW cihaz · %${fmt(pWorst.peak_capacity_deficit_pct, 1)} kayıp`;
+        document.getElementById("kpiTco").textContent = `${pWorst.total_10yr_penalty_vs_roof_tl >= 0 ? "+" : ""}${fmt(pWorst.total_10yr_penalty_vs_roof_tl)} TL`;
+        document.getElementById("kpiPb").textContent = pbText;
+        document.getElementById("kpiPbSub").textContent = `Örnek fiyatlarla · cihaz ${fmt(solar.installed_kw, 1)} kW`;
+
+        document.getElementById("dlPdf").href = data.downloads.pdf;
+        document.getElementById("dlEpw").href = data.downloads.epw;
+        document.getElementById("dlIdf").href = data.downloads.idf;
+
+        const ps = data.parcel_summary;
+        const ms = data.morphology_summary;
+        document.getElementById("parcelInfo").textContent =
+          `Parsel ${ps.parcel_area_m2} m² · Taban ${ps.footprint_m2} m² · Emsal ${ps.total_floor_area_m2} m² (${ps.floors}K) · Çekme: Ön ${ps.setbacks.on_m} / Yan ${ps.setbacks.yan_m} / Arka ${ps.setbacks.arka_m} m`;
+        document.getElementById("morphLine").textContent =
+          `r=150 m: λp ${ms.lambda_p_present} → ${ms.lambda_p_future} · H_ort ${ms.h_mean_present_m} → ${ms.h_mean_future_m} m · z₀(300°) ${ms.z0_300_future_m} m`;
+
+        const order = ["AIRPORT_REF", ...hs.ranking];
+        document.getElementById("hvacBody").innerHTML = order.map(k => {
+          const p = hs.placements[k];
+          const cls = k === hs.recommended_placement ? (un.status === "belirsiz" ? "" : "row-rec") : (k === hs.worst_placement ? "row-worst" : (k === "AIRPORT_REF" ? "row-ref" : ""));
+          return `<tr class="${cls}">
+            <td class="left">${lbl[k]}</td>
+            <td>${fmt(p.p99_6_intake_c, 2)}</td>
+            <td>${fmt(p.max_intake_c, 2)}</td>
+            <td>+${fmt(p.max_recirc_delta_t_c, 2)}</td>
+            <td>${p.hours_above_warning_c}</td>
+            <td>%${fmt(p.peak_capacity_deficit_pct, 1)}</td>
+            <td>${fmt(p.required_nominal_kw, 1)} ${rg[k].required_kw_max - rg[k].required_kw_min > 0.05 ? `<span class="range">(${fmt(rg[k].required_kw_min, 0)}–${fmt(rg[k].required_kw_max, 0)})</span>` : ""}</td>
+            <td>${fmt(p.installed_kw, 1)}</td>
+            <td>${p.seasonal_eer ? fmt(p.seasonal_eer, 2) : "—"}</td>
+            <td>${fmt(p.annual_cost_tl)}</td>
+            <td>${p.total_10yr_penalty_vs_roof_tl >= 0 ? "+" : ""}${fmt(p.total_10yr_penalty_vs_roof_tl)}</td>
+          </tr>`;
+        }).join("");
+
+        document.getElementById("shellBody").innerHTML = data.shell_comparison.map((r, i) => {
+          const cls = i === 0 ? "row-ref" : "";
+          const pb = r.payback_years === 0 ? "0,0 yıl" : (r.payback_years !== null ? `${fmt(r.payback_years, 1)} yıl` : "—");
+          return `<tr class="${cls}">
+            <td class="left">${r.name}</td>
+            <td>${fmt(r.peak_cooling_kw, 1)}</td>
+            <td>${fmt(r.cooling_kwh_m2, 1)}</td>
+            <td>${fmt(r.installed_kw, 1)}</td>
+            <td>${fmt(r.annual_cost_tl)}</td>
+            <td>${fmt(r.shell_extra_capex_tl)}</td>
+            <td>${fmt(r.hvac_downsizing_saving_tl)}</td>
+            <td>${r.net_extra_capex_tl >= 0 ? "+" : ""}${fmt(r.net_extra_capex_tl)}</td>
+            <td>${pb}</td>
+          </tr>`;
+        }).join("");
+
+        renderMap(data.map_data);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Hesapla";
+      }
+    }
+
+    document.getElementById("analyzeForm").addEventListener("submit", runAnalyze);
+    const modeSel = document.getElementById("mode");
+    const syncMode = () => document.querySelectorAll(".real-only").forEach(el => {
+      el.style.display = modeSel.value === "demo" ? "none" : "";
+    });
+    modeSel.addEventListener("change", syncMode);
+    syncMode();
+    loadCatalogs().then(() => runAnalyze());
+  </script>
+</body>
+</html>
