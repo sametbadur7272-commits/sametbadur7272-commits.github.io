@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adil Dönüşüm: Kentsel dönüşümde daire paylaşımı ön değerlendirmesi</title>
+<style>
+  :root {
+    --primary: #102a43;
+    --primary-soft: #eef4fa;
+    --accent: #0e7c66;
+    --accent-soft: #e6f5f1;
+    --amber: #c96a07;
+    --amber-soft: #fff5e6;
+    --warn: #c43e2f;
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --border: #dce4ee;
+    --text: #1c2b3a;
+    --muted: #5c6f82;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 20px; font-weight: 800; }
+  header p { margin: 2px 0 0; font-size: 13px; color: #d5e4f5; }
+  .head-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .steps-bar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .step-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 14px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+  .step-btn.active { color: var(--primary); border-bottom-color: var(--accent); }
+  main { max-width: 1180px; margin: 20px auto; padding: 0 18px 48px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .hero-note {
+    background: var(--primary-soft);
+    border: 1px solid #cdddec;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 14.2px;
+    color: var(--primary);
+    margin-bottom: 16px;
+  }
+  .banner-demo {
+    background: var(--amber-soft);
+    border: 1px solid #f2c88c;
+    color: #7a3e00;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 12.6px;
+    margin-bottom: 16px;
+  }
+  .kpis-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 6px rgba(16,42,67,0.03);
+  }
+  .kpi.good { border-left: 5px solid var(--accent); }
+  .kpi.amber { border-left: 5px solid var(--amber); }
+  .kpi.warn { border-left: 5px solid var(--warn); }
+  .kpi-title { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .kpi-num { font-size: 26px; font-weight: 800; margin: 4px 0; color: var(--primary); }
+  .kpi.good .kpi-num { color: var(--accent); }
+  .kpi.amber .kpi-num { color: var(--amber); }
+  .kpi.warn .kpi-num { color: var(--warn); }
+  .kpi-sub { font-size: 12.3px; color: var(--muted); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 6px rgba(16,42,67,0.03);
+  }
+  .card h2 { margin: 0 0 6px; font-size: 16.5px; color: var(--primary); }
+  .card-sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 780px) { .mode-grid { grid-template-columns: 1fr; } }
+  .mode-card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    background: #fff;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+  .mode-card:hover { border-color: #9ab3cc; background: #fafcff; }
+  .mode-card.active { border-color: var(--accent); background: var(--accent-soft); }
+  .mode-card strong { display: block; font-size: 14.5px; color: var(--primary); }
+  .mode-card .mode-stat { display: block; font-size: 13px; font-weight: 700; color: var(--accent); margin: 4px 0 2px; }
+  .mode-card small { display: block; font-size: 11.8px; color: var(--muted); }
+  .slider-wrap { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .slider-wrap label { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); height: 22px; }
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 9px 15px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--primary);
+    color: #fff;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn.accent { background: var(--accent); }
+  .btn.light { background: #e8eef5; color: var(--primary); }
+  .btn.sm { padding: 6px 11px; font-size: 12px; }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+  .toggle-row { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
+  .toggle-btn {
+    border: 1px solid var(--border);
+    background: #f1f5f9;
+    color: var(--primary);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-weight: 700;
+    font-size: 12.8px;
+    cursor: pointer;
+  }
+  .toggle-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 9px; border-bottom: 1px solid #e7edf3; text-align: left; vertical-align: top; }
+  th { background: #f5f8fb; color: var(--primary); font-weight: 700; }
+  .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pay { color: var(--warn); font-weight: 700; }
+  .get { color: var(--accent); font-weight: 700; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 11.4px; font-weight: 700; }
+  .pill.ok { background: #dcfce7; color: #166534; }
+  .pill.warn { background: #fee2e2; color: #991b1b; }
+  .pill.mid { background: #fef3c7; color: #92400e; }
+  .table-wrap { overflow-x: auto; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+  details {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+  }
+  summary { font-weight: 700; font-size: 14px; color: var(--primary); cursor: pointer; }
+  .adv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  @media (max-width: 820px) { .adv-grid { grid-template-columns: 1fr; } }
+  select, input[type="text"], input[type="number"], textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    background: #fff;
+  }
+  .status { font-size: 12.8px; color: var(--accent); font-weight: 600; margin-top: 8px; min-height: 20px; }
+  .status.err { color: var(--warn); }
+  .progress-bg { background: #e6edf5; border-radius: 99px; height: 12px; overflow: hidden; margin: 8px 0 12px; }
+  .progress-fill { background: var(--accent); height: 100%; width: 0%; transition: width 0.25s; }
+  .legal-foot {
+    font-size: 12px;
+    color: var(--muted);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+</style>
+<style>
+  .sunucu { display: none !important; }
+  #yukleme { position: sticky; top: 0; z-index: 5; background: #fff5e6; color: #7a3e00; border-bottom: 1px solid #c96a07; padding: 9px 24px; font-size: 14px; font-weight: 600; }
+  #yukleme:empty { display: none; }
+</style>
+<script>
+// /api isteklerini sunucu yerine tarayıcıdaki hesap motoruna yönlendirir
+(() => {
+  const isci = new Worker("isci.js", { type: "module" });
+  const bekleyen = new Map();
+  let no = 0, ilk = true;
+  isci.onmessage = ({ data }) => {
+    if (data.tur === "durum") {
+      const el = document.getElementById("yukleme");
+      if (el) el.textContent = data.metin && ilk ? data.metin + " İlk açılış bağlantına göre bir dakikayı bulabilir." : data.metin;
+      return;
+    }
+    ilk = false;
+    bekleyen.get(data.no)(new Response(data.govde, { status: data.kod }));
+    bekleyen.delete(data.no);
+  };
+  const asil = window.fetch.bind(window);
+  window.fetch = (url, ayar) => {
+    if (typeof url !== "string" || !url.startsWith("/api/")) return asil(url, ayar);
+    return new Promise(coz => {
+      bekleyen.set(++no, coz);
+      isci.postMessage({ no, yol: url.slice(5), govde: ayar && ayar.body });
+    });
+  };
+})();
+</script>
+</head>
+<body>
+<div id="yukleme" role="status">Araç yükleniyor…</div>
+
+<header>
+  <div>
+    <a href="/projeler/adil-donusum/" style="color:#fff;font-size:13px">← Proje sayfası</a>
+    <h1>Adil Dönüşüm</h1>
+    <p>Yenilenen binada kim hangi daireyi alır, kim ne kadar fark öder? Ön değerlendirme aracı</p>
+  </div>
+  <div class="head-btns">
+    <button class="btn light" id="btnCsv">Excel İndir</button>
+    <button class="btn accent" id="btnPdf">PDF Raporu İndir</button>
+  </div>
+</header>
+
+<nav class="steps-bar">
+  <button class="step-btn active" data-panel="panelResult">Paylaşım &amp; Sonuç</button>
+  <button class="step-btn sunucu" data-panel="panelSurvey">2. Ev Sahiplerine Anket</button>
+  <button class="step-btn sunucu" data-panel="panelUpload">3. Kendi Binanı &amp; Fiyatlarını Yükle</button>
+</nav>
+
+<main>
+  <!-- ADIM 1: PAYLAŞIM & SONUÇ -->
+  <section id="panelResult" class="panel active">
+    <div class="hero-note">
+      <strong>Ne işe yarar?</strong> Yan binalar yeni imarla yükselince hangi dairenin güneşinin kapanacağını hesaplar;
+      her ev sahibinin önceliğine ve ödeme sınırına göre bir daire paylaşımı önerir.
+      <strong>Avantaj farkı</strong>, bir ev sahibinin başka bir daireyi kendisine düşenden kaç TL daha avantajlı gördüğüdür.
+    </div>
+    <div class="banner-demo" id="bannerDemo">Örnek veri yükleniyor...</div>
+
+    <div class="kpis-3" id="kpiRow"></div>
+
+    <div class="card">
+      <h2>Toplantı Masası: Nasıl Paylaşalım?</h2>
+      <p class="card-sub">Üç hazır seçenekten birini seçin veya kaydırıcıyla toplam nakit farkı havuzunu ayarlayın.</p>
+
+      <div class="mode-grid">
+        <button class="mode-card" id="cardKnee">
+          <strong>Önerilen Denge</strong>
+          <span class="mode-stat" id="kneeStat">—</span>
+          <small>Dönen nakit ile avantaj farkı arasında orta yol.</small>
+        </button>
+        <button class="mode-card active" id="cardFull">
+          <strong id="fullTitle">Ödeme Sınırına Uyan Plan</strong>
+          <span class="mode-stat" id="fullStat">—</span>
+          <small id="fullNote">Kimseye belirttiği sınırdan fazla ödetmez.</small>
+        </button>
+        <button class="mode-card" id="cardClassicMatch">
+          <strong>Eski Yöntemle Aynı Bütçe</strong>
+          <span class="mode-stat" id="matchStat">—</span>
+          <small>Eski yöntemde dönen para kadar nakitle.</small>
+        </button>
+      </div>
+
+      <div class="slider-wrap">
+        <label>
+          <span>Havuza Giren Toplam Nakit Farkı</span>
+          <span id="budgetLabel">—</span>
+        </label>
+        <input type="range" id="budgetSlider" min="0.5" max="12" step="0.1" value="8.4">
+      </div>
+
+      <svg id="curveSvg" viewBox="0 0 820 220" width="100%" style="height:auto;display:block" role="img" aria-label="Nakit havuzu ve avantaj farkı grafiği"></svg>
+      <p class="card-sub" id="limitNote" style="margin:12px 0 0"></p>
+      <div class="status" id="simStatus"></div>
+    </div>
+
+    <div class="card">
+      <h2>Yeni Bina Kat Planı — Komşular Yükselince Güneş Durumu</h2>
+      <p class="card-sub">Koyu kırmızı daireler yeni imar sonrası güneşini en çok kaybedenlerdir. Üzerindeki kod hangi ev sahibine verildiğini gösterir.</p>
+      <svg id="facadeSvg" viewBox="0 0 820 300" width="100%" style="height:auto;display:block"></svg>
+      <div class="legend">
+        <span><i class="swatch" style="background:#0e7c66"></i>Güneşi az etkilenir</span>
+        <span><i class="swatch" style="background:#c96a07"></i>Orta etkilenir</span>
+        <span><i class="swatch" style="background:#c43e2f"></i>Güneşi çok etkilenir</span>
+        <span>Kesikli kutu: Müteahhit / satış katları</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toggle-row">
+        <h2 style="margin:0;margin-right:auto">Kim Hangi Daireyi Alıyor?</h2>
+        <button class="toggle-btn active" data-view="selected">Seçili Plan</button>
+        <button class="toggle-btn" data-view="classic">Eski Yöntemle Kıyasla</button>
+      </div>
+      <div class="table-wrap" id="assignTable"></div>
+    </div>
+
+    <details>
+      <summary>Gelişmiş Ayarlar ve Teknik Detaylar (İsteğe Bağlı)</summary>
+      <div class="adv-grid">
+        <div>
+          <label style="font-size:12.5px;font-weight:700">Örnek Bina Seç</label>
+          <select id="datasetSel"></select>
+        </div>
+        <div class="sunucu">
+          <label style="font-size:12.5px;font-weight:700">Kayıtlı Toplantı Dosyası</label>
+          <select id="projectSel"><option value="">— Hazır örnek kullan —</option></select>
+        </div>
+        <div>
+          <label style="font-size:12.5px;font-weight:700">Hangi Zamana Göre Hesaplansın?</label>
+          <select id="scenarioSel">
+            <option value="future_zoning" selected>Komşular yükselince (yeni imar)</option>
+            <option value="current">Bugünkü çevre binalar</option>
+          </select>
+        </div>
+      </div>
+      <div class="adv-grid" style="margin-top:10px">
+        <div>
+          <label style="font-size:12.5px;font-weight:700">Öncelik Dengesi</label>
+          <select id="weightSel">
+            <option value="baseline" selected>Dengeli</option>
+            <option value="solar_heavy">Güneş daha önemli</option>
+            <option value="viewshed_heavy">Manzara daha önemli</option>
+          </select>
+        </div>
+        <div id="neighborSliders"></div>
+        <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+          <label style="font-size:12.5px;display:flex;gap:6px;align-items:center;margin-bottom:8px">
+            <input type="checkbox" id="capToggle" checked> Ödeme sınırlarına uy
+          </label>
+          <button class="btn sm" id="btnApplyAdv">Ayarları Uygula</button>
+        </div>
+      </div>
+      <div id="provBox" style="margin-top:14px;font-size:12.2px;color:#475569"></div>
+    </details>
+  </section>
+
+  <!-- ADIM 2: EV SAHİPLERİNE ANKET -->
+  <section id="panelSurvey" class="panel sunucu">
+    <div class="card">
+      <h2>Ev Sahiplerinin Tercihlerini Topla</h2>
+      <p class="card-sub">Her ev sahibine WhatsApp'tan gönderebileceğiniz ayrı bir link üretilir. Ev sahipleri birbirinin cevabını göremez; toplantıyı düzenleyen kişi görür.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input type="text" id="newProjTitle" placeholder="Toplantı adı (örn: Bostanlı Apartmanı Ocak 2027)" style="max-width:380px">
+        <button class="btn accent" id="btnCreateSession">Toplantı Anketi Oluştur</button>
+        <button class="btn light" id="btnRefreshVote">Cevapları Yenile &amp; Hesapla</button>
+      </div>
+      <div class="status" id="voteStatus"></div>
+      <div id="voteProgressWrap" style="margin-top:10px;display:none">
+        <div style="font-size:13px;font-weight:700" id="voteCountTxt">0 / 0 kişi cevapladı</div>
+        <div class="progress-bg"><div class="progress-fill" id="voteBar"></div></div>
+      </div>
+      <div class="table-wrap" id="voteTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- ADIM 3: KENDİ BİNANI & FİYATLARINI YÜKLE -->
+  <section id="panelUpload" class="panel sunucu">
+    <div class="card">
+      <h2>Kendi Binanızı ve Bölge Fiyatlarınızı Ekleyin</h2>
+      <p class="card-sub">Elinde dosya yoksa aşağıdaki hazır örnek şablonları indirip inceleyebilirsiniz.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <a class="btn sm light" href="/api/templates/ornek_vaziyet.dxf">Örnek Bina Çizimi (.dxf)</a>
+        <a class="btn sm light" href="/api/templates/malikler_sablon.csv">Ev Sahipleri Excel (.csv)</a>
+        <a class="btn sm light" href="/api/templates/daireler_sablon.csv">Daire Listesi Excel (.csv)</a>
+        <a class="btn sm light" href="/api/templates/izmir_emsal_sablon.csv">Örnek Bölge Satışları (.csv)</a>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" style="margin:0;background:#f8fafc">
+          <h2 style="font-size:15px">Bina Çizimi veya Harita</h2>
+          <p class="card-sub">Mimari çizim (.dxf) veya harita dosyası (.geojson) yükleyin.</p>
+          <input type="file" id="fileDxf" accept=".dxf" style="margin-bottom:8px">
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <label style="font-size:12px">Bugün kat:<input type="number" id="dxfCur" value="3" style="width:60px"></label>
+            <label style="font-size:12px">Yeni kat:<input type="number" id="dxfFut" value="7" style="width:60px"></label>
+          </div>
+          <button class="btn sm" id="btnUpDxf">Çizimi Yükle</button>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+          <input type="file" id="fileGj" accept=".geojson,.json" style="margin-bottom:8px">
+          <button class="btn sm light" id="btnUpGj">Harita Dosyası Yükle</button>
+        </div>
+
+        <div class="card" style="margin:0;background:#f8fafc">
+          <h2 style="font-size:15px">Ev Sahipleri &amp; Daire Listesi</h2>
+          <p class="card-sub">Excel'de hazırlayıp CSV olarak kaydettiğiniz listeleri yükleyin.</p>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Ev Sahipleri Listesi</label>
+          <input type="file" id="fileOwners" accept=".csv" style="margin-bottom:8px">
+          <button class="btn sm" id="btnUpOwners">Listeyi Yükle</button>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Yeni Daire Listesi</label>
+          <input type="file" id="fileUnits" accept=".csv" style="margin-bottom:8px">
+          <button class="btn sm light" id="btnUpUnits">Daireleri Yükle</button>
+        </div>
+
+        <div class="card" style="margin:0;background:#f8fafc">
+          <h2 style="font-size:15px">Bölge Fiyatlarını Güncelle</h2>
+          <p class="card-sub">Çevredeki satışları girerek m² fiyatını hesaplayın. Örnek liste gerçek satış değildir.</p>
+          <textarea id="calCsvText" rows="4" placeholder="İsterseniz kendi satış listenizi yapıştırın veya alttaki örnek düğmesini kullanın..."></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button class="btn accent sm" id="btnCalSampleApply">Örnek Listeyle Dene &amp; Uygula</button>
+            <button class="btn sm light" id="btnCalCustomApply">Kendi Verimle Uygula</button>
+          </div>
+          <div id="calOutput" style="margin-top:10px;font-size:12.5px"></div>
+        </div>
+      </div>
+      <div class="status" id="uploadStatus"></div>
+    </div>
+  </section>
+
+  <div class="legal-foot">
+    <strong>Bilgilendirme:</strong> Bu araç toplantı öncesi <em>ön değerlendirme ve uzlaşma desteği</em> içindir;
+    resmi SPK lisanslı gayrimenkul değerleme raporu veya hukuki belge yerine geçmez.
+    <span style="opacity:0.75"> (Altyapı: 3B güneş/görüş hesabı + Gonen vd. Rebuild &amp; Divide modeli)</span>
+  </div>
+</main>
+
+<script>
+const state = {
+  datasetId: "karsiyaka_bostanli_osm",
+  projectId: null,
+  spec: null,
+  result: null,
+  sensitivity: null,
+  tableView: "selected",
+  cashBudgetTL: null,
+  useGlobalSlider: false,
+  globalHeightM: 21,
+  currentSession: null,
+};
+
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+// Toplantı dosyalarının yönetici anahtarları yalnızca bu tarayıcıda durur
+const KASA = "adil_toplantilar";
+const meetings = () => { try { return JSON.parse(localStorage.getItem(KASA)) || []; } catch { return []; } };
+function rememberMeeting(sess) {
+  const list = meetings().filter(m => m.id !== sess.project_id);
+  const key = sess.admin_key || (meetings().find(m => m.id === sess.project_id) || {}).key;
+  if (key) localStorage.setItem(KASA, JSON.stringify([{ id: sess.project_id, title: sess.title, key }, ...list]));
+  populateProjectsDropdown();
+}
+function adminHeaders() {
+  const m = meetings().find(x => x.id === state.projectId);
+  return m ? { "X-Yonetici-Anahtari": m.key } : {};
+}
+
+function fmtTL(v) {
+  const s = v > 0.5 ? "+" : (v < -0.5 ? "-" : "");
+  return s + Math.round(Math.abs(v)).toLocaleString("tr-TR") + " TL";
+}
+function fmtM(v) { return (v / 1e6).toFixed(2).replace(".", ",") + " M TL"; }
+function lossColor(p) { return p < 15 ? "#0e7c66" : (p < 35 ? "#c96a07" : "#c43e2f"); }
+
+function switchPanel(id) {
+  document.querySelectorAll(".step-btn").forEach(b => b.classList.toggle("active", b.dataset.panel === id));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === id));
+}
+document.querySelectorAll(".step-btn").forEach(b => b.addEventListener("click", () => switchPanel(b.dataset.panel)));
+
+function populateProjectsDropdown() {
+  const sel = document.getElementById("projectSel");
+  sel.innerHTML = `<option value="">— Hazır örnek kullan —</option>` +
+    meetings().map(m => `<option value="${esc(m.id)}">${esc(m.title)}</option>`).join("");
+  sel.value = state.projectId || "";
+}
+
+function renderKPIs() {
+  const s = state.result.summary;
+  const act = state.result.active_solution;
+  const drop = s.classic_max_envy_tl > 0 ? Math.round((1 - act.max_envy_tl / s.classic_max_envy_tl) * 100) : 0;
+  const kpi = (cls, title, num, sub) => `<div class="kpi ${cls}"><div class="kpi-title">${title}</div><div class="kpi-num">${num}</div><div class="kpi-sub">${sub}</div></div>`;
+  document.getElementById("kpiRow").innerHTML =
+    kpi(drop >= 50 ? "good" : "amber", "En Büyük Avantaj Farkı", fmtM(act.max_envy_tl), `Eski yöntemde ${fmtM(s.classic_max_envy_tl)}`) +
+    kpi(act.envy_count === 0 ? "good" : "amber", "Başka Daireyi Avantajlı Gören", `${act.envy_count} / ${act.owner_count} kişi`, `Eski yöntemde ${s.classic_envy_count} kişi`) +
+    kpi(act.budget_violations === 0 ? "good" : "warn", "Ödeme Sınırı Aşılan", `${act.budget_violations} kişi`, `Eski yöntemde ${s.classic_over_cap_count} kişi`) +
+    kpi("warn", "En Çok Güneş Kaybı", "%" + s.max_solar_loss_pct.toFixed(1).replace(".", ","), "Komşular varsayılan kata yükselince");
+}
+
+function renderModeCards() {
+  const p = state.result.pareto, s = state.result.summary, ef = state.result.envy_free, free = state.result.unlimited;
+  const rec = p.recommended_point, cp = p.classic_point, capped = state.result.enforce_cash_caps;
+  document.getElementById("kneeStat").textContent = rec ? `${fmtM(rec.cash_volume_tl)} havuz, ${fmtM(rec.max_envy_tl)} fark` : "—";
+  document.getElementById("fullTitle").textContent = capped ? "Ödeme Sınırına Uyan Plan" : "Ödeme Sınırı Olmayan Plan";
+  document.getElementById("fullNote").textContent = capped ? "Kimseye belirttiği sınırdan fazla ödetmez." : `${s.unlimited_over_cap_count} kişiye belirttiği sınırdan fazla ödetir.`;
+  document.getElementById("fullStat").textContent = `${fmtM(ef.total_cash_volume_tl)} havuz, ${fmtM(ef.max_envy_tl)} fark`;
+  document.getElementById("matchStat").textContent = `${fmtM(cp.cash_volume_tl)} havuz`;
+  document.getElementById("limitNote").textContent =
+    `Ödeme sınırları hiç olmasaydı başka daireyi avantajlı gören ${s.unlimited_envy_count} kişiye inerdi; ama ${s.unlimited_over_cap_count} kişi sınırını aşar, en çok ödeyen ${fmtM(free.max_owner_payment_tl)} öderdi.`;
+
+  const isFull = state.cashBudgetTL === null;
+  const isKnee = !isFull && rec && Math.abs(state.cashBudgetTL - rec.budget_tl) < 150000;
+  const isMatch = !isFull && !isKnee && Math.abs(state.cashBudgetTL - cp.cash_volume_tl) < 150000;
+  document.getElementById("cardFull").classList.toggle("active", isFull);
+  document.getElementById("cardKnee").classList.toggle("active", !!isKnee);
+  document.getElementById("cardClassicMatch").classList.toggle("active", !!isMatch);
+}
+
+function syncBudgetSlider() {
+  const p = state.result.pareto;
+  const s = document.getElementById("budgetSlider");
+  const minM = Math.max(0.1, Math.floor((p.min_cash_tl / 1e6) * 10) / 10);
+  const maxM = Math.max(minM + 0.5, Math.ceil((p.envy_free_cash_tl / 1e6) * 10) / 10);
+  s.min = minM.toFixed(1); s.max = maxM.toFixed(1);
+  if (state.cashBudgetTL === null) {
+    s.value = maxM.toFixed(1);
+    document.getElementById("budgetLabel").textContent = fmtM(p.envy_free_cash_tl);
+  } else {
+    s.value = (state.cashBudgetTL / 1e6).toFixed(1);
+    document.getElementById("budgetLabel").textContent = fmtM(state.cashBudgetTL);
+  }
+}
+
+function renderCurveSVG() {
+  const svg = document.getElementById("curveSvg");
+  const p = state.result.pareto;
+  const act = state.result.active_solution || state.result.envy_free;
+  const pts = p.points || [];
+  if (!pts.length) { svg.innerHTML = ""; return; }
+  const cp = p.classic_point, rec = p.recommended_point;
+  const W = 820, H = 220, padL = 66, padR = 26, padT = 18, padB = 38;
+  const maxX = Math.max(...pts.map(x => x.cash_volume_tl), cp.cash_volume_tl, act.total_cash_volume_tl) * 1.08 / 1e6;
+  const maxY = Math.max(...pts.map(x => x.max_envy_tl), cp.max_envy_tl, act.max_envy_tl, 500000) * 1.18 / 1e6;
+  const sx = x => padL + (x / Math.max(maxX, 0.5)) * (W - padL - padR);
+  const sy = y => H - padB - (y / Math.max(maxY, 0.5)) * (H - padT - padB);
+
+  let out = "";
+  for (let i = 0; i <= 4; i++) {
+    const yv = (maxY / 4) * i, py = sy(yv);
+    out += `<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="#e4ebf2" stroke-dasharray="3,3"/>`;
+    out += `<text x="${padL-8}" y="${py+4}" text-anchor="end" font-size="11" fill="#64748b">${yv.toFixed(1)}M</text>`;
+  }
+  for (let i = 0; i <= 5; i++) {
+    const xv = (maxX / 5) * i;
+    out += `<text x="${sx(xv)}" y="${H-18}" text-anchor="middle" font-size="11" fill="#64748b">${xv.toFixed(1)}M</text>`;
+  }
+  out += `<text x="${(padL+W-padR)/2}" y="${H-2}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#102a43">Havuza Giren Toplam Nakit Farkı (Milyon TL)</text>`;
+  out += `<text x="16" y="${(padT+H-padB)/2}" text-anchor="middle" font-size="11" font-weight="700" fill="#102a43" transform="rotate(-90,16,${(padT+H-padB)/2})">En Büyük Fark (M TL)</text>`;
+
+  out += `<polyline fill="none" stroke="#0e7c66" stroke-width="3" points="${pts.map(pt => `${sx(pt.cash_volume_tl/1e6).toFixed(1)},${sy(pt.max_envy_tl/1e6).toFixed(1)}`).join(" ")}"/>`;
+  pts.forEach(pt => {
+    out += `<circle cx="${sx(pt.cash_volume_tl/1e6)}" cy="${sy(pt.max_envy_tl/1e6)}" r="4.5" fill="#0e7c66" stroke="#fff" stroke-width="1.2"/>`;
+  });
+
+  const clx = sx(cp.cash_volume_tl/1e6), cly = sy(cp.max_envy_tl/1e6);
+  out += `<polygon points="${clx},${cly-8} ${clx+8},${cly} ${clx},${cly+8} ${clx-8},${cly}" fill="#64748b" stroke="#fff" stroke-width="1.4"/>`;
+  out += `<text x="${Math.min(clx+11, W-140)}" y="${cly+4}" font-size="11" font-weight="700" fill="#475569">Eski Yöntem (${(cp.max_envy_tl/1e6).toFixed(2)}M)</text>`;
+
+  if (rec) {
+    const rx = sx(rec.cash_volume_tl/1e6), ry = sy(rec.max_envy_tl/1e6);
+    out += `<circle cx="${rx}" cy="${ry}" r="7.5" fill="#c96a07" stroke="#fff" stroke-width="1.5"/>`;
+    out += `<text x="${rx+10}" y="${ry-8}" font-size="10.8" font-weight="700" fill="#9a5005">Önerilen</text>`;
+  }
+  out += `<circle cx="${sx(act.total_cash_volume_tl/1e6)}" cy="${sy(act.max_envy_tl/1e6)}" r="10" fill="none" stroke="#102a43" stroke-width="2.8"/>`;
+  svg.innerHTML = out;
+}
+
+function renderFacadeSVG() {
+  const svg = document.getElementById("facadeSvg");
+  const zRows = state.result.zoning_comparison;
+  const assignMap = {};
+  (state.result.active_solution || state.result.envy_free).assignments.forEach(a => assignMap[a.assigned_unit_id] = a.owner_id);
+  const floors = [...new Set(zRows.map(r => r.floor))].sort((a, b) => b - a);
+  const cols = [...new Set(zRows.map(r => r.unit_id.split("-").slice(1).join("-")))];
+  const colW = Math.floor((730 - (cols.length - 1) * 8) / Math.max(cols.length, 1));
+  const rowH = Math.min(40, Math.floor(265 / Math.max(floors.length, 1)) - 4);
+  const startX = 64, startY = 26;
+  const byKey = {}; zRows.forEach(r => byKey[r.unit_id] = r);
+  let out = cols.map((c, ci) => `<text x="${startX+ci*(colW+8)+colW/2}" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#102a43">${esc(c)} cephesi</text>`).join("");
+  floors.forEach((floor, ri) => {
+    const y = startY + ri * (rowH + 5);
+    out += `<text x="54" y="${y+rowH*0.62}" text-anchor="end" font-size="11.5" font-weight="700" fill="#5c6f82">Kat ${floor}</text>`;
+    cols.forEach((c, ci) => {
+      const uid = `K${floor}-${c}`, r = byKey[uid]; if (!r) return;
+      const x = startX + ci * (colW + 8);
+      const who = assignMap[uid] ? ` → ${esc(assignMap[uid])}` : " (Satış)";
+      const txtColor = r.owner_eligible ? "#fff" : "#102a43";
+      const subColor = r.owner_eligible ? "#f1f5f9" : "#334155";
+      out += `<rect x="${x}" y="${y}" width="${colW}" height="${rowH}" rx="6" fill="${lossColor(r.solar_loss_pct)}" fill-opacity="${r.owner_eligible ? 0.90 : 0.28}" stroke="#102a43" stroke-opacity="0.35" ${r.owner_eligible ? "" : 'stroke-dasharray="4,3"'}>
+        <title>${esc(uid)}: Güneş kaybı %${r.solar_loss_pct.toFixed(1)}</title>
+      </rect>
+      <text x="${x+9}" y="${y+14}" font-size="10.8" font-weight="700" fill="${txtColor}">${esc(uid)}${who}</text>
+      <text x="${x+9}" y="${y+Math.min(rowH-5,28)}" font-size="9.8" fill="${subColor}">Güneş kaybı: %${r.solar_loss_pct.toFixed(1)}</text>`;
+    });
+  });
+  svg.setAttribute("viewBox", `0 0 820 ${startY + floors.length * (rowH + 5) + 12}`);
+  svg.innerHTML = out;
+}
+
+function renderTable() {
+  const data = state.tableView === "classic" ? state.result.classic : (state.result.active_solution || state.result.envy_free);
+  const rows = data.assignments.map(a => {
+    const moneyCls = a.cash_transfer_tl > 1000 ? "pay" : (a.cash_transfer_tl < -1000 ? "get" : "");
+    const moneyTag = a.cash_transfer_tl > 1000 ? "öder" : (a.cash_transfer_tl < -1000 ? "alır" : "denk");
+    const status = (a.envy_tl <= 1 ? `<span class="pill ok">Fark yok</span>` : `<span class="pill mid">${fmtM(a.envy_tl)} fark</span>`) +
+      (a.cap_exceeded ? ` <span class="pill warn">Sınır aşılıyor</span>` : "");
+    return `<tr>
+      <td><strong>${esc(a.owner_id)}</strong><br><span style="font-size:11.5px;color:#5c6f82">${esc(a.profile_type)}</span></td>
+      <td>${a.old_area_m2} m²</td>
+      <td><strong>${esc(a.assigned_unit_id)}</strong><br><span style="font-size:11.5px;color:#5c6f82">Kat ${a.assigned_floor} · ${esc(a.assigned_facade)} · ${a.assigned_area_m2} m²</span></td>
+      <td class="num ${moneyCls}">${fmtTL(a.cash_transfer_tl)}<br><span style="font-size:11px;font-weight:600;color:#64748b">${moneyTag}</span></td>
+      <td>${status}<br><span style="font-size:11.8px;color:#475569">${esc(a.explanation_tr)}</span></td>
+    </tr>`;
+  }).join("");
+  document.getElementById("assignTable").innerHTML = `<table>
+    <thead><tr><th>Ev Sahibi</th><th>Eski</th><th>Yeni Daire</th><th class="num">Nakit Farkı</th><th>Durum &amp; Kısa Açıklama</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function renderProvenance() {
+  document.getElementById("bannerDemo").textContent = state.spec.synthetic_note || "Ön değerlendirme simülasyonudur.";
+  const prov = Object.entries(state.spec.data_provenance || {});
+  document.getElementById("provBox").innerHTML = prov.length
+    ? `<strong>Veri Kaynakları:</strong><ul style="margin:6px 0 0;padding-left:18px">${prov.map(([k, v]) => `<li><strong>${esc(k.replaceAll("_"," "))}:</strong> ${esc(v)}</li>`).join("")}</ul>`
+    : "<strong>Veri Kaynağı:</strong> Örnek İzmir apartman verisi.";
+}
+
+function renderSliders() {
+  const box = document.getElementById("neighborSliders");
+  const nList = state.spec.neighbors;
+  if (nList.length > 6) {
+    state.useGlobalSlider = true;
+    const h = Math.round(nList[0].future_zoning_height_m);
+    state.globalHeightM = h;
+    box.innerHTML = `<label style="font-size:12.5px;font-weight:700">Komşu Binalar (${nList.length}): <span id="lbl_global">${Math.round(h/3)} kat</span></label>
+      <input type="range" min="3" max="36" step="3" value="${h}" id="globalHeightSlider">`;
+    document.getElementById("globalHeightSlider").addEventListener("input", e => {
+      state.globalHeightM = Number(e.target.value);
+      document.getElementById("lbl_global").textContent = `${Math.round(state.globalHeightM/3)} kat`;
+    });
+  } else {
+    state.useGlobalSlider = false;
+    const avg = Math.round(nList.reduce((a, b) => a + b.future_zoning_height_m, 0) / Math.max(1, nList.length));
+    state.globalHeightM = avg;
+    box.innerHTML = `<label style="font-size:12.5px;font-weight:700">Komşu Binalar: <span id="lbl_global">${Math.round(avg/3)} kat</span></label>
+      <input type="range" min="3" max="36" step="3" value="${avg}" id="globalHeightSlider">`;
+    document.getElementById("globalHeightSlider").addEventListener("input", e => {
+      state.globalHeightM = Number(e.target.value);
+      document.getElementById("lbl_global").textContent = `${Math.round(state.globalHeightM/3)} kat`;
+    });
+  }
+}
+
+function renderSessionTable(sess) {
+  state.currentSession = sess;
+  const wrap = document.getElementById("voteTableWrap");
+  const pWrap = document.getElementById("voteProgressWrap");
+  if (!sess) { pWrap.style.display = "none"; wrap.innerHTML = ""; return; }
+  pWrap.style.display = "block";
+  const pct = sess.total_owners ? Math.round((sess.submitted_count / sess.total_owners) * 100) : 0;
+  document.getElementById("voteCountTxt").textContent = `${sess.title} — ${sess.submitted_count} / ${sess.total_owners} ev sahibi cevapladı (%${pct})`;
+  document.getElementById("voteBar").style.width = `${pct}%`;
+  wrap.innerHTML = `<table><thead><tr><th>Ev Sahibi</th><th>Eski Daire</th><th>Durum</th><th>Kayıt Kodu</th><th>Anket Bağlantısı</th></tr></thead><tbody>` +
+    sess.owner_tokens.map(t => {
+      const fullUrl = `${window.location.origin}${t.vote_url}`;
+      return `<tr><td><strong>${esc(t.owner_id)}</strong> — ${esc(t.owner_name)}</td><td>${esc(t.old_unit_label)}</td><td>${t.submitted ? '<span class="pill ok">Cevapladı ✓</span>' : '<span class="pill mid">Bekliyor</span>'}</td><td>${t.audit_hash || "—"}</td><td><a class="btn sm light" href="${t.vote_url}" target="_blank">Anketi Aç</a> <button class="btn sm" data-copy="${esc(fullUrl)}">Linki Kopyala</button>${t.submitted ? ` <button class="btn sm light" data-reopen="${esc(t.owner_id)}">Yeniden Aç</button>` : ""}</td></tr>`;
+    }).join("") + `</tbody></table>`;
+}
+document.getElementById("voteTableWrap").addEventListener("click", async e => {
+  const { copy, reopen } = e.target.dataset;
+  if (copy) navigator.clipboard.writeText(copy);
+  if (reopen && confirm(`${reopen} için kayıtlı cevap silinip anket yeniden açılsın mı?`)) {
+    const r = await fetch(`/api/projects/${encodeURIComponent(state.projectId)}/reopen/${encodeURIComponent(reopen)}`, { method:"POST", headers:adminHeaders() });
+    if (r.ok) loadProject(state.projectId); else alert((await r.json()).detail);
+  }
+});
+
+function getPayload() {
+  return {
+    dataset_id: state.datasetId,
+    project_id: state.projectId,
+    scenario: document.getElementById("scenarioSel").value,
+    weight_regime: document.getElementById("weightSel").value,
+    enforce_cash_caps: document.getElementById("capToggle").checked,
+    global_future_height_m: state.globalHeightM,
+    cash_budget_tl: state.cashBudgetTL,
+  };
+}
+
+function renderAll() {
+  renderProvenance();
+  renderKPIs();
+  renderModeCards();
+  syncBudgetSlider();
+  renderCurveSVG();
+  renderFacadeSVG();
+  renderTable();
+}
+
+async function runSim() {
+  const st = document.getElementById("simStatus");
+  st.className = "status"; st.textContent = "Hesaplanıyor...";
+  try {
+    const resp = await fetch("/api/simulate", { method:"POST", headers:{"Content-Type":"application/json", ...adminHeaders()}, body:JSON.stringify(getPayload()) });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || "Bir hata oluştu.");
+    state.spec = data.spec; state.result = data.result; state.sensitivity = data.sensitivity;
+    renderAll();
+    st.textContent = "Güncellendi.";
+  } catch (e) { st.className = "status err"; st.textContent = e.message; }
+}
+
+async function loadDataset(dsId) {
+  state.datasetId = dsId; state.projectId = null; state.cashBudgetTL = null;
+  const resp = await fetch(`/api/default?dataset=${encodeURIComponent(dsId)}`);
+  const data = await resp.json();
+  state.spec = data.spec; state.result = data.result; state.sensitivity = data.sensitivity;
+  const sel = document.getElementById("datasetSel");
+  if (!sel.options.length && data.datasets) sel.innerHTML = data.datasets.map(d => `<option value="${d.id}">${d.label}</option>`).join("");
+  sel.value = dsId;
+  populateProjectsDropdown();
+  renderSliders(); renderAll();
+}
+
+async function loadProject(pid) {
+  if (!pid) { loadDataset(state.datasetId); return; }
+  state.projectId = pid; state.cashBudgetTL = null;
+  const resp = await fetch(`/api/projects/${encodeURIComponent(pid)}`, { headers:adminHeaders() });
+  const data = await resp.json();
+  if (!resp.ok) { alert(data.detail); return; }
+  state.spec = data.spec; state.result = data.result; state.sensitivity = data.sensitivity;
+  renderSliders(); renderAll(); renderSessionTable(data.session); rememberMeeting(data.session);
+}
+
+async function downloadFile(url, name) {
+  const resp = await fetch(url, { method:"POST", headers:{"Content-Type":"application/json", ...adminHeaders()}, body:JSON.stringify(getPayload()) });
+  if (!resp.ok) { alert("Dosya indirilemedi."); return; }
+  const blob = await resp.blob();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+
+async function uploadForm(url, fd) {
+  const st = document.getElementById("uploadStatus");
+  st.className = "status"; st.textContent = "Dosya okunuyor ve yeniden hesaplanıyor...";
+  const resp = await fetch(url, { method:"POST", headers:adminHeaders(), body:fd });
+  const data = await resp.json();
+  if (!resp.ok) { st.className = "status err"; st.textContent = data.detail || "Yükleme hatası"; return; }
+  state.projectId = data.session.project_id; state.spec = data.spec; state.result = data.result; state.sensitivity = data.sensitivity;
+  renderSliders(); renderAll(); renderSessionTable(data.session); rememberMeeting(data.session);
+  st.textContent = `✓ Hazır! "${data.session.title}" yüklendi. Sonuçlar 1. sekmede güncellendi.`;
+}
+
+document.getElementById("cardFull").addEventListener("click", () => { state.cashBudgetTL = null; runSim(); });
+document.getElementById("cardKnee").addEventListener("click", () => {
+  const rec = state.result.pareto.recommended_point;
+  if (rec) { state.cashBudgetTL = rec.budget_tl; runSim(); }
+});
+document.getElementById("cardClassicMatch").addEventListener("click", () => {
+  state.cashBudgetTL = state.result.classic.total_cash_volume_tl; runSim();
+});
+const bSlider = document.getElementById("budgetSlider");
+bSlider.addEventListener("input", () => {
+  state.cashBudgetTL = Number(bSlider.value) * 1e6;
+  document.getElementById("budgetLabel").textContent = fmtM(state.cashBudgetTL);
+});
+bSlider.addEventListener("change", runSim);
+
+document.querySelectorAll(".toggle-btn").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".toggle-btn").forEach(x => x.classList.remove("active"));
+  btn.classList.add("active"); state.tableView = btn.dataset.view; renderTable();
+}));
+
+document.getElementById("datasetSel").addEventListener("change", e => loadDataset(e.target.value));
+document.getElementById("projectSel").addEventListener("change", e => loadProject(e.target.value));
+document.getElementById("btnApplyAdv").addEventListener("click", runSim);
+document.getElementById("btnPdf").addEventListener("click", () => downloadFile("/api/report.pdf", "adil_donusum_ozet.pdf"));
+document.getElementById("btnCsv").addEventListener("click", () => downloadFile("/api/export.csv", "adil_donusum_tablo.csv"));
+
+document.getElementById("btnCreateSession").addEventListener("click", async () => {
+  const title = document.getElementById("newProjTitle").value.trim() || state.spec.project_name;
+  const resp = await fetch("/api/projects", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ dataset_id:state.datasetId, title }) });
+  const sess = await resp.json();
+  if (!resp.ok) { alert(sess.detail); return; }
+  state.projectId = sess.project_id; renderSessionTable(sess); rememberMeeting(sess);
+  document.getElementById("voteStatus").textContent = "✓ Toplantı anketi oluşturuldu! Her ev sahibine kendi linkini gönderebilirsiniz. Bu dosya yalnızca bu tarayıcıdan açılabilir.";
+});
+document.getElementById("btnRefreshVote").addEventListener("click", () => { if (state.projectId) loadProject(state.projectId); });
+
+document.getElementById("btnUpDxf").addEventListener("click", () => {
+  const f = document.getElementById("fileDxf").files[0]; if (!f) return alert("Önce bir .dxf çizim dosyası seçin.");
+  const fd = new FormData(); fd.append("file", f); fd.append("dataset_id", state.datasetId); fd.append("existing_floors", document.getElementById("dxfCur").value); fd.append("future_floors", document.getElementById("dxfFut").value);
+  uploadForm("/api/import/dxf", fd);
+});
+document.getElementById("btnUpGj").addEventListener("click", () => {
+  const f = document.getElementById("fileGj").files[0]; if (!f) return alert("Önce bir .geojson harita dosyası seçin.");
+  const fd = new FormData(); fd.append("file", f); fd.append("dataset_id", state.datasetId); fd.append("future_floors", document.getElementById("dxfFut").value);
+  uploadForm("/api/import/geojson", fd);
+});
+document.getElementById("btnUpOwners").addEventListener("click", () => {
+  const f = document.getElementById("fileOwners").files[0]; if (!f) return alert("Önce ev sahipleri CSV dosyası seçin.");
+  const fd = new FormData(); fd.append("file", f); fd.append("dataset_id", state.datasetId); if (state.projectId) fd.append("project_id", state.projectId);
+  uploadForm("/api/import/owners-csv", fd);
+});
+document.getElementById("btnUpUnits").addEventListener("click", () => {
+  const f = document.getElementById("fileUnits").files[0]; if (!f) return alert("Önce daireler CSV dosyası seçin.");
+  const fd = new FormData(); fd.append("file", f); fd.append("dataset_id", state.datasetId); if (state.projectId) fd.append("project_id", state.projectId);
+  uploadForm("/api/import/units-csv", fd);
+});
+
+async function runCal(useSample) {
+  const out = document.getElementById("calOutput");
+  const resp = await fetch("/api/calibrate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...adminHeaders() },
+    body: JSON.stringify({
+      use_sample: useSample,
+      csv_text: useSample ? null : document.getElementById("calCsvText").value,
+      apply_to_project: true,
+      dataset_id: state.datasetId,
+      project_id: state.projectId,
+    }),
+  });
+  const data = await resp.json();
+  if (!resp.ok) { out.innerHTML = `<span class="status err">${esc(data.detail)}</span>`; return; }
+  const c = data.calibration, co = c.coefficients_tl_m2;
+  out.innerHTML = `<div style="background:#e6f5f1;border:1px solid #8fd3c2;border-radius:8px;padding:10px;color:#0f4c3f">
+    <strong>✓ Fiyatlar güncellendi!</strong><br>
+    Taban m² fiyatı: <strong>${Math.round(c.calibrated_base_m2_price_tl).toLocaleString("tr-TR")} TL</strong><br>
+    Güney cephe farkı: <strong>+${Math.round(co.guney_cephe_primi).toLocaleString("tr-TR")} TL/m²</strong> ·
+    Manzara: <strong>+${Math.round(co.manzara_primi).toLocaleString("tr-TR")} TL/m²</strong><br>
+    ${c.source === "sample" ? "Örnek liste kullanıldı, gerçek satış değildir. " : ""}${c.sample_size} satış; aynı satışlar üzerindeki ortalama sapma ±%${c.mape_pct.toFixed(1).replace(".", ",")}
+  </div>`;
+  if (data.session) {
+    state.projectId = data.session.project_id;
+    state.spec = data.spec; state.result = data.result; state.sensitivity = data.sensitivity;
+    renderAll(); renderSessionTable(data.session); rememberMeeting(data.session);
+  }
+}
+document.getElementById("btnCalSampleApply").addEventListener("click", () => runCal(true));
+document.getElementById("btnCalCustomApply").addEventListener("click", () => runCal(false));
+
+loadDataset("karsiyaka_bostanli_osm");
+</script>
+</body>
+</html>
